@@ -1,0 +1,7 @@
+{
+  "name": "EscapeRoom.Core",
+  "rootNamespace": "EscapeRoom.Core",
+  "references": [],
+  "includePlatforms": [],
+  "noEngineReferences": true
+}

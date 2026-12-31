@@ -1,0 +1,7 @@
+{
+  "name": "EscapeRoom.App",
+  "rootNamespace": "EscapeRoom.App",
+  "references": ["EscapeRoom.Core", "EscapeRoom.Content", "EscapeRoom.Save", "EscapeRoom.Gameplay", "EscapeRoom.UI", "Unity.InputSystem", "UnityEngine.UI"],
+  "includePlatforms": [],
+  "noEngineReferences": false
+}

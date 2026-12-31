@@ -1,0 +1,24 @@
+# Unity
+/unity/[Ll]ibrary/
+/unity/[Tt]emp/
+/unity/[Oo]bj/
+/unity/[Bb]uild/
+/unity/[Bb]uilds/
+/unity/[Ll]ogs/
+/unity/[Uu]serSettings/
+/unity/[Mm]emoryCaptures/
+/unity/*.csproj
+/unity/*.sln
+/unity/*.slnx
+/unity/.vs/
+/unity/.vscode/
+*.apk
+*.aab
+*.keystore
+# Blender
+*.blend1
+*.blend2
+# Python
+__pycache__/
+# 검증 작업 폴더
+/.verify/

@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""N단계를 검증한다. 항상 0단계부터 N단계까지의 항목을 모두 실행한다.
+
+  tools/verify.py 1                    자동 검증 (테스트와 APK 빌드를 동시에 실행)
+  tools/verify.py 1 --device <시리얼>   위 검증 후 지정한 폰에 설치하고 실행까지 확인
+  tools/verify.py 1 --device <시리얼> --device-only   방금 만든 APK로 폰 확인만
+
+원본 프로젝트 대신 .verify/ 아래 복사본에서 실행하므로 Unity 에디터를 열어 두어도 된다.
+"""
+import argparse, json, os, re, shutil, subprocess, sys, time
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROJECT, WORK, DOC = ROOT / "unity", ROOT / ".verify", ROOT / "docs/verification.md"
+APK, SHOTS = WORK / "escaperoom-dev.apk", WORK / "shots"
+SDK = Path(os.environ.get("ANDROID_HOME", Path.home() / "Android/Sdk"))
+VERSION = re.search(r"m_EditorVersion: (\S+)", (PROJECT / "ProjectSettings/ProjectVersion.txt").read_text()).group(1)
+UNITY = os.environ.get("UNITY", str(Path.home() / f"Unity/Hub/Editor/{VERSION}/Editor/Unity"))
+PACKAGE = "com.escaperoom.game"
+FORBIDDEN = ("analytics", "purchasing", "advertisement", "ads.")
+# Unity가 시작할 때 에셋 팩 라이브러리가 있는지 찾아보며 남기는 로그. 에셋 팩을 넣는 5단계에서 제거한다.
+KNOWN_LOG = ('ClassNotFoundException: Didn\'t find class "com.google.android.play.core.assetpacks.AssetPackManager"',)
+results = []
+
+
+def report(stage, name, ok, detail=""):
+    results.append((stage, name, ok, detail))
+    print(f"[{'통과' if ok else '실패'}] {stage}단계 {name}" + (f": {detail}" if detail else ""), flush=True)
+
+
+def run(cmd, timeout, **kw):
+    return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, errors="replace", timeout=timeout, stdin=subprocess.DEVNULL, **kw)
+
+
+def unity(name, *args, graphics=False, timeout=900, **env):
+    mirror, log = WORK / name, WORK / f"{name}.log"
+    mirror.mkdir(parents=True, exist_ok=True)
+    if not (mirror / "Library").exists() and (PROJECT / "Library").exists():
+        shutil.copytree(PROJECT / "Library", mirror / "Library", symlinks=True)
+    run(["rsync", "-a", "--delete", PROJECT / "Assets", PROJECT / "Packages", PROJECT / "ProjectSettings", mirror], 300, check=True)
+    cmd = [UNITY, "-batchmode", *([] if graphics else ["-nographics"]), "-projectPath", mirror, "-buildTarget", "Android", "-logFile", log, *args]
+    code = run(cmd, timeout, env={**os.environ, **env}).returncode
+    errors = sorted(set(re.findall(r"^.*error CS\d+.*$|^BuildFailedException.*$", log.read_text(errors="replace"), re.M)))
+    return code, errors
+
+
+def test(platform):
+    out = WORK / f"{platform}.xml"
+    out.unlink(missing_ok=True)
+    code, errors = unity(platform, "-runTests", "-testPlatform", platform, "-testResults", out,
+                         graphics=platform == "PlayMode", ESCAPEROOM_SHOTS=str(SHOTS))
+    cases = []
+    if out.exists():
+        def walk(node, stages):
+            own = {int(m.group(1)) for p in node.findall("properties/property")
+                   if p.get("name") == "Category" and (m := re.fullmatch(r"Stage(\d+)", p.get("value", "")))}
+            stages = stages | own
+            if node.tag == "test-case":
+                cases.append((stages, node.get("name"), node.get("result"), (node.findtext("failure/message") or "").strip()))
+            for child in node:
+                if child.tag in ("test-suite", "test-case"): walk(child, stages)
+        for suite in ET.parse(out).getroot().findall("test-suite"): walk(suite, frozenset())
+    return code, errors, cases
+
+
+def build():
+    APK.unlink(missing_ok=True)
+    return unity("Build", "-quit", "-executeMethod", "EscapeRoom.Editor.ProjectBuild.BuildAndroid", timeout=1800, ESCAPEROOM_APK=str(APK))
+
+
+def check_apk():
+    tools = sorted((SDK / "build-tools").iterdir(), key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)])[-1]
+    info = run([tools / "aapt2", "dump", "badging", APK], 60).stdout
+    tree = run([tools / "aapt2", "dump", "xmltree", "--file", "AndroidManifest.xml", APK], 60).stdout
+    target = re.search(r"targetSdkVersion:'(\d+)'", info)
+    report(0, "대상 SDK 36 이상", bool(target) and int(target.group(1)) >= 36, target.group(1) if target else "없음")
+    report(0, "ARM64 전용", "native-code: 'arm64-v8a'\n" in info)
+    report(0, "게임 분류", bool(re.search(r"appCategory\(\w+\)=0\b", tree)))
+    report(0, "폴더블 화면 크기 변경 허용", bool(re.search(r"resizeableActivity\(\w+\)=true", tree)))
+    permissions = set(re.findall(r"uses-permission: name='([^']+)'", info))
+    extra = {p for p in permissions if not p.startswith(PACKAGE)} - {"android.permission.INTERNET"}  # 개발 빌드가 요구
+    report(0, "불필요한 권한 없음", not extra, ", ".join(sorted(extra)))
+
+
+def automatic(stage):
+    lock = json.loads((PROJECT / "Packages/packages-lock.json").read_text())["dependencies"]
+    bad = [p for p in lock if any(f in p for f in FORBIDDEN)]
+    report(0, "광고·분석·결제 패키지 없음", not bad, ", ".join(bad))
+    if SHOTS.exists(): shutil.rmtree(SHOTS)
+    SHOTS.mkdir(parents=True)
+    with ThreadPoolExecutor(3) as pool:
+        tests = [pool.submit(test, p) for p in ("EditMode", "PlayMode")]
+        built = pool.submit(build)
+        done, (code, errors) = [t.result() for t in tests], built.result()
+    report(0, "Android 빌드", code == 0 and APK.exists(), " / ".join(errors[:3]) or (f"{APK.stat().st_size / 1e6:.1f}MB" if APK.exists() else f"종료 코드 {code}"))
+    if APK.exists(): check_apk()
+
+    cases = [c for _, _, group in done for c in group]
+    for (code, errors, group), name in zip(done, ("규칙", "플레이")):
+        report(0, f"{name} 테스트 실행", code == 0 and bool(group), " / ".join(errors[:3]) or f"종료 코드 {code}, {len(group)}개")
+    untagged = [c[1] for c in cases if not c[0]]
+    report(0, "모든 테스트에 단계 표시", not untagged, ", ".join(untagged))
+    for n in range(1, stage + 1):
+        own = [c for c in cases if n in c[0]]
+        failed = [f"{c[1]} ({c[3][:200]})" for c in own if c[2] != "Passed"]
+        # 테스트가 없는 단계를 통과로 처리하지 않는다.
+        report(n, "자동 테스트", bool(own) and not failed, "; ".join(failed) or f"{len(own)}개" if own else "이 단계의 테스트가 없음")
+
+
+def device(serial):
+    adb = [SDK / "platform-tools/adb", "-s", serial]
+    sh = lambda *a, t=30: run([*adb, "shell", *a], t).stdout.strip()
+    model = sh("getprop", "ro.product.model")
+    report(0, "폰 연결", bool(model), model or "연결되지 않음")
+    if not model: return
+    if not APK.exists(): return report(0, "폰 설치", False, "APK가 없음")
+    installed = run([*adb, "install", "-r", APK], 300)
+    report(0, "폰 설치", "Success" in installed.stdout, (installed.stdout + installed.stderr).strip().splitlines()[-1])
+    if "Success" not in installed.stdout: return
+    sh("am", "force-stop", PACKAGE)
+    since = sh("date", "+'%m-%d %H:%M:%S.000'")
+    sh("am", "start", "-n", f"{PACKAGE}/com.unity3d.player.UnityPlayerActivity")
+    time.sleep(12)
+    pid = sh("pidof", PACKAGE)
+    log = run([*adb, "logcat", "-d", "-T", since], 60).stdout
+    (WORK / "device.log").write_text(log)
+    mine = [l for l in log.splitlines() if pid and re.search(rf"\b{pid}\b", l)]
+    bad = [l for l in mine if re.search(r" E Unity |FATAL EXCEPTION|Exception:|signal \d+ \(SIG", l) and not any(k in l for k in KNOWN_LOG)]
+    focus = PACKAGE in sh("dumpsys", "window", "|", "grep", "mCurrentFocus")
+    report(0, "폰에서 실행 유지", bool(pid) and focus, "" if focus else "앱이 앞에 있지 않음 (화면 잠김 여부 확인)")
+    report(0, "폰 오류 로그 없음", bool(pid) and not bad, " / ".join(bad[:3])[:500])
+
+
+def manual(stage):
+    text = DOC.read_text()
+    items = [m for m in re.findall(r"^- \[ \] \*\*(M(\d+)-\d+)\*\* (.+)$", text, re.M) if int(m[1]) <= stage]
+    print(f"\n사람이 폰에서 확인할 항목 (0~{stage}단계 전체):")
+    for ident, _, what in items: print(f"  {ident}  {what}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("stage", type=int, choices=range(0, 6))
+    parser.add_argument("--device")
+    parser.add_argument("--device-only", action="store_true")
+    args = parser.parse_args()
+    if args.device_only and not args.device: parser.error("--device-only에는 --device가 필요합니다")
+    WORK.mkdir(exist_ok=True)
+    start = time.time()
+    if not args.device_only: automatic(args.stage)
+    if args.device: device(args.device)
+    failed = [r for r in results if not r[2]]
+    lines = [f"{'통과' if ok else '실패'}\t{s}단계\t{n}\t{d}" for s, n, ok, d in results]
+    (WORK / "report.txt").write_text(f"{datetime.now():%Y-%m-%d %H:%M} 0~{args.stage}단계\n" + "\n".join(lines) + "\n")
+    print(f"\n자동 검증 0~{args.stage}단계: {len(results) - len(failed)}/{len(results)} 통과 ({time.time() - start:.0f}초)")
+    manual(args.stage)
+    sys.exit(bool(failed))
+
+
+if __name__ == "__main__":
+    main()

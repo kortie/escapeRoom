@@ -1,0 +1,7 @@
+{
+  "name": "EscapeRoom.Editor",
+  "rootNamespace": "EscapeRoom.Editor",
+  "references": ["EscapeRoom.Core", "EscapeRoom.Puzzle", "EscapeRoom.Content", "EscapeRoom.Gameplay", "EscapeRoom.UI", "EscapeRoom.App", "UnityEngine.UI", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"],
+  "noEngineReferences": false
+}

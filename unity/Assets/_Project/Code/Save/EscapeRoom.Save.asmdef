@@ -1,0 +1,7 @@
+{
+  "name": "EscapeRoom.Save",
+  "rootNamespace": "EscapeRoom.Save",
+  "references": ["EscapeRoom.Core"],
+  "includePlatforms": [],
+  "noEngineReferences": false
+}

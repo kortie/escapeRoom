@@ -1,0 +1,7 @@
+{
+  "name": "EscapeRoom.Gameplay",
+  "rootNamespace": "EscapeRoom.Gameplay",
+  "references": ["EscapeRoom.Core", "EscapeRoom.Puzzle", "EscapeRoom.Content", "Unity.InputSystem"],
+  "includePlatforms": [],
+  "noEngineReferences": false
+}

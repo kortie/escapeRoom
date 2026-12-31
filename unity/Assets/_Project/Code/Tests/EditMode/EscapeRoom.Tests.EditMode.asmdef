@@ -1,0 +1,8 @@
+{
+  "name": "EscapeRoom.Tests.EditMode",
+  "rootNamespace": "EscapeRoom.Tests.EditMode",
+  "references": ["EscapeRoom.Core", "EscapeRoom.Puzzle", "EscapeRoom.Content", "EscapeRoom.Save", "EscapeRoom.Gameplay", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "noEngineReferences": false,
+  "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
