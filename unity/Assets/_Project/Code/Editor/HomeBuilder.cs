@@ -17,8 +17,12 @@ namespace EscapeRoom.Editor
         public const string ScenePath = "Assets/_Project/Shared/Home/Home.unity", CatalogPath = "Assets/_Project/Shared/Home/Maps.asset";
         const string Pictures = "Assets/_Project/Shared/Home/";
 
-        /// <summary>출시할 맵. 화면에 이 순서로 나온다.</summary>
-        public static readonly (string map, string scene)[] Maps = { (MansionScene.MapPath, MansionScene.ScenePath), (KitchenScene.MapPath, KitchenScene.ScenePath) };
+        /// <summary>출시할 맵. 화면에 이 순서로 나온다. pack이 있는 맵은 출시본에서 따로 내려받는다.</summary>
+        public static readonly (string map, string scene, string pack, int megabytes)[] Maps =
+        {
+            (MansionScene.MapPath, MansionScene.ScenePath, "", 0),
+            (KitchenScene.MapPath, KitchenScene.ScenePath, "KitchenPack", 50),
+        };
 
         public static IEnumerable<string> Scenes => new[] { ScenePath }.Concat(Maps.Select(m => m.scene));
 
@@ -38,6 +42,7 @@ namespace EscapeRoom.Editor
                 {
                     id = map.id, title = map.title, summary = map.summary, spookiness = map.spookiness,
                     scene = System.IO.Path.GetFileNameWithoutExtension(m.scene), picture = AssetDatabase.LoadAssetAtPath<Texture2D>(Pictures + map.id + ".jpg"),
+                    pack = m.pack, packMegabytes = m.megabytes,
                 };
             }).ToList();
             EditorUtility.SetDirty(catalog);
@@ -54,7 +59,7 @@ namespace EscapeRoom.Editor
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1600f, 900f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            SceneKit.Set(canvas.GetComponent<HomeScreen>(), ("font", SceneKit.Font), ("catalog", catalog), ("uiInput", events.GetComponent<InputSystemUIInputModule>()));
+            SceneKit.Set(canvas.GetComponent<HomeScreen>(), ("font", SceneKit.Font), ("catalog", catalog), ("uiInput", events.GetComponent<InputSystemUIInputModule>()), ("credits", AssetDatabase.LoadAssetAtPath<TextAsset>(Pictures + "credits.txt")));
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = Scenes.Select(s => new EditorBuildSettingsScene(s, true)).ToArray();
             AssetDatabase.SaveAssets();

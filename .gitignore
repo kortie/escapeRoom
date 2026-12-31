@@ -22,3 +22,5 @@
 __pycache__/
 # 검증 작업 폴더
 /.verify/
+/unity/Assets/_Project/Packs/
+/unity/Assets/_Project/Packs.meta

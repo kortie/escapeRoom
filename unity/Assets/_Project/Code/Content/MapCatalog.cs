@@ -14,6 +14,8 @@ namespace EscapeRoom.Content
         [Range(0, 3)] public int spookiness;
         public string scene;
         public Texture2D picture;
+        [Tooltip("출시본에서 따로 내려받는 에셋 팩 이름. 비어 있으면 앱에 들어 있다.")] public string pack;
+        public int packMegabytes;
     }
 
     public sealed class MapCatalog : ScriptableObject

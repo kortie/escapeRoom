@@ -80,7 +80,7 @@ namespace EscapeRoom.Tests
             if (string.IsNullOrEmpty(target)) yield break;
             Canvas canvas = session.Hud.GetComponent<Canvas>();
             Camera cam = session.Player.View;
-            var rt = new RenderTexture(1560, 720, 24);
+            var rt = new RenderTexture(1920, 1080, 24);
             canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 0.06f;
             cam.targetTexture = rt;
             yield return null; yield return null;

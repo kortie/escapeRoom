@@ -8,11 +8,13 @@
 | Poly Haven 모델 | `Maps/Kitchen/Models` | [brass_pan_01](https://polyhaven.com/a/brass_pan_01), [carved_wooden_plate](https://polyhaven.com/a/carved_wooden_plate), [crystalline_iceplant](https://polyhaven.com/a/crystalline_iceplant), [fish_knife](https://polyhaven.com/a/fish_knife), [flower_gazania](https://polyhaven.com/a/flower_gazania), [food_apple_01](https://polyhaven.com/a/food_apple_01), [lemon](https://polyhaven.com/a/lemon), [multi_cleaner_bottle](https://polyhaven.com/a/multi_cleaner_bottle), [painted_wooden_chair_01](https://polyhaven.com/a/painted_wooden_chair_01), [planter_box_02](https://polyhaven.com/a/planter_box_02), [planter_pot_clay](https://polyhaven.com/a/planter_pot_clay), [pot_enamel_01](https://polyhaven.com/a/pot_enamel_01), [potted_plant_04](https://polyhaven.com/a/potted_plant_04), [small_wooden_table_01](https://polyhaven.com/a/small_wooden_table_01), [sweet_potato](https://polyhaven.com/a/sweet_potato), [tea_set_01](https://polyhaven.com/a/tea_set_01), [wooden_bowl_01](https://polyhaven.com/a/wooden_bowl_01), [wooden_cutting_board](https://polyhaven.com/a/wooden_cutting_board), [wooden_spoon](https://polyhaven.com/a/wooden_spoon) | [CC0](https://polyhaven.com/license) | 삼각형과 그림 크기를 줄이고 확대함 |
 | Poly Haven 재질 | `Maps/Kitchen/Textures` | [farm_soil](https://polyhaven.com/a/farm_soil), [floor_tiles_06](https://polyhaven.com/a/floor_tiles_06), [long_white_tiles](https://polyhaven.com/a/long_white_tiles), [oak_wood_planks](https://polyhaven.com/a/oak_wood_planks), [rough_linen](https://polyhaven.com/a/rough_linen), [terracotta_floor_tiles](https://polyhaven.com/a/terracotta_floor_tiles), [white_plaster_02](https://polyhaven.com/a/white_plaster_02) | [CC0](https://polyhaven.com/license) | 크기와 색 조정 |
 | Poly Haven 하늘 | `Maps/Kitchen/Textures` | [kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | [CC0](https://polyhaven.com/license) | 크기를 줄이고 먼 언덕과 집을 그려 넣음 |
-| Supertonic 3로 만든 음성 | `Maps/*/Audio/Voice` | [Supertonic](https://github.com/supertone-inc/supertonic) 음성 M4 | 모델 가중치 OpenRAIL-M | 자막을 읽은 결과물만 포함 |
+| Supertonic 3로 만든 음성 | `Maps/*/Audio/Voice` | [Supertonic](https://github.com/supertone-inc/supertonic) 음성 M5(맵 1), F2(맵 2) | 모델 가중치 OpenRAIL-M | 자막을 읽은 결과물만 포함. 맵 2는 높이를 올려 어린이 목소리로 바꿈 |
 
-출시본에는 OFL 라이선스 전문을 앱 안에 표시한다.
+OFL 라이선스 전문은 첫 화면의 "만든 재료"에서 볼 수 있다(`Shared/Home/credits.txt`).
 
 OpenRAIL-M은 결과물이 **기계가 만든 것임을 알리도록** 요구한다. 메뉴 아래의 "음성은 AI로 합성한 목소리입니다" 문구를 지우지 않는다. 모델 자체는 앱에 넣지 않는다.
+
+앱 아이콘, 스플래시, 스토어 대표 그림(`tools/art/make_icon.py`)은 두 맵의 화면으로 직접 만들었다.
 
 배경음악과 빗소리(`tools/audio/make_music.py`), 효과음(`tools/audio/make_sfx.py`), 건물·문·책·태엽 새·인형 모델(`tools/blender/build_mansion.py`), 가족사진·그림·편지·밤하늘은 이 프로젝트에서 직접 만들었다.
 

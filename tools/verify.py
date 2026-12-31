@@ -16,13 +16,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT, WORK, DOC = ROOT / "unity", ROOT / ".verify", ROOT / "docs/verification.md"
 APK, SHOTS = WORK / "escaperoom-dev.apk", WORK / "shots"
+AAB, APKS = WORK / "escaperoom.aab", WORK / "escaperoom.apks"
 SDK = Path(os.environ.get("ANDROID_HOME", Path.home() / "Android/Sdk"))
 VERSION = re.search(r"m_EditorVersion: (\S+)", (PROJECT / "ProjectSettings/ProjectVersion.txt").read_text()).group(1)
 UNITY = os.environ.get("UNITY", str(Path.home() / f"Unity/Hub/Editor/{VERSION}/Editor/Unity"))
-PACKAGE = "com.escaperoom.game"
+PACKAGE = "com.juanstudio.escapeRoom"
 FORBIDDEN = ("analytics", "purchasing", "advertisement", "ads.")
-# Unity가 시작할 때 에셋 팩 라이브러리가 있는지 찾아보며 남기는 로그. 에셋 팩을 넣는 5단계에서 제거한다.
+# Unity가 시작할 때 에셋 팩 라이브러리가 있는지 찾아보며 남기는 로그. 개발용 APK에는 에셋 팩이 없어 늘 남는다. 출시본 검사에는 쓰지 않는다.
 KNOWN_LOG = ('ClassNotFoundException: Didn\'t find class "com.google.android.play.core.assetpacks.AssetPackManager"',)
+PACK = "KitchenPack"
+# 에셋 팩을 내려받는 Google Play 라이브러리가 요구하는 권한. 설치할 때 묻지 않고 개인정보에 닿지 않는다.
+DELIVERY_PERMISSIONS = {"android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_DATA_SYNC", "android.permission.ACCESS_NETWORK_STATE", "android.permission.INTERNET",
+                        "android.permission.WAKE_LOCK", "android.permission.RECEIVE_BOOT_COMPLETED"}
 results = []
 
 
@@ -71,6 +76,74 @@ def build():
     return unity("Build", "-quit", "-executeMethod", "EscapeRoom.Editor.ProjectBuild.BuildAndroid", timeout=1800, ESCAPEROOM_APK=str(APK))
 
 
+def build_release():
+    AAB.unlink(missing_ok=True)
+    # 처음에는 개발용 빌드의 가져오기 결과를 빌려 와 시간을 줄인다.
+    if not (WORK / "Release/Library").exists() and (WORK / "Build/Library").exists():
+        (WORK / "Release").mkdir(parents=True, exist_ok=True)
+        run(["rsync", "-a", "--exclude", "Bee", WORK / "Build/Library", WORK / "Release"], 600, check=True)
+    return unity("Release", "-quit", "-executeMethod", "EscapeRoom.Editor.ProjectBuild.BuildRelease", timeout=1800, ESCAPEROOM_AAB=str(AAB))
+
+
+def bundletool(*args, timeout=300):
+    player = Path(UNITY).parent / "Data/PlaybackEngines/AndroidPlayer"
+    java = player / "OpenJDK/bin/java"
+    return run([java if java.exists() else "java", "-jar", next((player / "Tools").glob("bundletool-all-*.jar")), *args], timeout)
+
+
+def check_release(code, errors):
+    report(5, "출시용 AAB 빌드", code == 0 and AAB.exists(), " / ".join(errors[:3]) or (f"{AAB.stat().st_size / 1e6:.1f}MB" if AAB.exists() else f"종료 코드 {code}"))
+    if not AAB.exists(): return
+    base = bundletool("dump", "manifest", "--bundle", AAB).stdout
+    pack = bundletool("dump", "manifest", "--bundle", AAB, "--module", PACK).stdout
+    permissions = set(re.findall(r'<uses-permission[^>]*android:name="([^"]+)"', base))
+    extra = {p for p in permissions if not p.startswith(PACKAGE)} - DELIVERY_PERMISSIONS
+    report(5, "출시본 권한", bool(base) and not extra, ", ".join(sorted(extra)) or f"다운로드용 {len(permissions & DELIVERY_PERMISSIONS)}개뿐")
+    report(5, "출시본은 디버그 불가", bool(base) and 'android:debuggable="true"' not in base)
+    report(5, "맵 2는 필요할 때 받기", "on-demand" in pack and 'type="asset-pack"' in pack.replace("dist:", ""))
+    APKS.unlink(missing_ok=True)
+    made = bundletool("build-apks", "--bundle", AAB, "--output", APKS, "--local-testing", "--overwrite")
+    size = bundletool("get-size", "total", "--apks", APKS).stdout.strip().splitlines() if APKS.exists() else []
+    most = int(size[-1].split(",")[-1]) if size and size[-1].split(",")[-1].isdigit() else 0
+    report(5, "처음 받는 크기 200MB 이하", 0 < most < 200e6, f"{most / 1e6:.1f}MB" if most else (made.stdout + made.stderr)[-300:])
+
+
+def delivery(serial):
+    """AAB를 Play처럼 나눠 설치하고, 맵 2를 눌러 내려받아 여는 데까지 본다. 저장은 지우지 않는다."""
+    adb = [SDK / "platform-tools/adb", "-s", serial]
+    sh = lambda *a, t=30: run([*adb, "shell", *a], t).stdout.strip()
+    if not APKS.exists(): return report(5, "출시본 폰 설치", False, "APKS가 없음")
+    done = bundletool("install-apks", "--apks", APKS, "--adb", adb[0], "--device-id", serial)
+    report(5, "출시본 폰 설치", done.returncode == 0, "" if done.returncode == 0 else (done.stdout + done.stderr)[-300:])
+    if done.returncode: return
+    sh("am", "force-stop", PACKAGE)
+    since = sh("date", "+'%m-%d %H:%M:%S.000'")
+    sh("am", "start", "-n", f"{PACKAGE}/com.unity3d.player.UnityPlayerActivity")
+    log = lambda: run([*adb, "logcat", "-d", "-T", since], 60).stdout
+    def wait(text, seconds):
+        end = time.time() + seconds
+        while time.time() < end:
+            if text in log(): return True
+            time.sleep(2)
+        return False
+    time.sleep(8)
+    # 두 번째 카드의 자리. 화면 크기에 맞춰 1600x900 기준에서 계산한다.
+    # 폴더블은 화면이 둘이라 설정값 대신 지금 켜진 화면을 찍어 크기를 읽는다.
+    shot = subprocess.run([*map(str, adb), "exec-out", "screencap", "-p"], capture_output=True, timeout=30).stdout
+    head = shot.index(b"\x89PNG")
+    w, h = int.from_bytes(shot[head + 16:head + 20], "big"), int.from_bytes(shot[head + 20:head + 24], "big")
+    scale = min(w / 1600, h / 900)
+    sh("input", "tap", str(round(w / 2 + 350 * scale)), str(round(h / 2)))
+    opened = wait("MAP opened Kitchen", 90)
+    time.sleep(3)
+    text, pid = log(), sh("pidof", PACKAGE)
+    (WORK / "release.log").write_text(text)
+    report(5, "맵 2를 내려받아 열기", opened and "MAP pack ready" in text, "" if opened else "맵이 열리지 않음 (.verify/release.log)")
+    mine = [l for l in text.splitlines() if pid and re.search(rf"\b{pid}\b", l)]
+    bad = [l for l in mine if re.search(r" E Unity |FATAL EXCEPTION|Exception:|signal \d+ \(SIG", l)]
+    report(5, "출시본 오류 로그 없음", bool(pid) and not bad, " / ".join(bad[:3])[:500])
+
+
 def check_apk():
     tools = sorted((SDK / "build-tools").iterdir(), key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)])[-1]
     info = run([tools / "aapt2", "dump", "badging", APK], 60).stdout
@@ -108,6 +181,7 @@ def automatic(stage):
         failed = [f"{c[1]} ({c[3][:200]})" for c in own if c[2] != "Passed"]
         # 테스트가 없는 단계를 통과로 처리하지 않는다.
         report(n, "자동 테스트", bool(own) and not failed, "; ".join(failed) or f"{len(own)}개" if own else "이 단계의 테스트가 없음")
+    if stage >= 5: check_release(*build_release())
     if stage >= 4: map_added_without_app_change()
 
 
@@ -190,6 +264,7 @@ def main():
     if args.device:
         device(args.device)
         if args.stage >= 2 and all(r[2] for r in results if r[1].startswith("폰")): performance(args.device)
+        if args.stage >= 5: delivery(args.device)
     failed = [r for r in results if not r[2]]
     lines = [f"{'통과' if ok else '실패'}\t{s}단계\t{n}\t{d}" for s, n, ok, d in results]
     (WORK / "report.txt").write_text(f"{datetime.now():%Y-%m-%d %H:%M} 0~{args.stage}단계\n" + "\n".join(lines) + "\n")
