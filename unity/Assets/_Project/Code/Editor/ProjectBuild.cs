@@ -37,7 +37,7 @@ namespace EscapeRoom.Editor
             PlayerSettings.enableFrameTimingStats = true; // 폰에서 GPU 시간을 잰다.
             // ESCAPEROOM_MAP에 맵 이름을 주면 그 맵만 다시 만든다. 조명을 굽는 데 오래 걸리기 때문이다.
             string only = Environment.GetEnvironmentVariable("ESCAPEROOM_MAP");
-            foreach ((string name, Action build) in new (string, Action)[] { ("Mansion", MansionScene.Build) })
+            foreach ((string name, Action build) in new (string, Action)[] { ("Mansion", MansionScene.Build), ("Kitchen", KitchenScene.Build) })
                 if (string.IsNullOrEmpty(only) || only == name) build();
             HomeBuilder.Build();
             AssetDatabase.SaveAssets();

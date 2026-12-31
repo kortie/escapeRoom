@@ -108,6 +108,19 @@ def automatic(stage):
         failed = [f"{c[1]} ({c[3][:200]})" for c in own if c[2] != "Passed"]
         # 테스트가 없는 단계를 통과로 처리하지 않는다.
         report(n, "자동 테스트", bool(own) and not failed, "; ".join(failed) or f"{len(own)}개" if own else "이 단계의 테스트가 없음")
+    if stage >= 4: map_added_without_app_change()
+
+
+def map_added_without_app_change():
+    """맵 2를 넣은 변경이 App과 Core를 건드리지 않았는지 본다. 커밋 전이면 작업 중인 파일을 마지막 커밋과 비교한다."""
+    git = lambda *a: run(["git", "-C", ROOT, *a], 60).stdout.strip()
+    code = "unity/Assets/_Project/Code/"
+    added = git("log", "--diff-filter=A", "--format=%H", "--", "unity/Assets/_Project/Maps/Kitchen/Kitchen.unity").split()
+    where = [code + "App", code + "Core"]
+    if added: changed = git("diff", "--name-only", added[-1] + "^", added[-1], "--", *where)
+    else: changed = "\n".join(filter(None, (git("diff", "--name-only", "HEAD", "--", *where), git("ls-files", "--others", "--exclude-standard", "--", *where))))
+    exists = bool(added) or (PROJECT / "Assets/_Project/Maps/Kitchen/Kitchen.unity").exists()
+    report(4, "맵 2 추가가 App과 Core를 바꾸지 않음", exists and not changed, changed.replace("\n", ", ") or ("" if exists else "맵 2가 없음"))
 
 
 def device(serial):

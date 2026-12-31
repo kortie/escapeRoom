@@ -95,6 +95,31 @@ namespace EscapeRoom.Editor
             return m;
         }
 
+        /// <summary>크게 늘인 재질을 가까이서 볼 때 덧입히는 잔무늬. repeat는 바탕 그림 한 장에 반복하는 횟수다.</summary>
+        public void Detail(Material m, float repeat, float strength)
+        {
+            m.SetTexture("_DetailAlbedoMap", Texture("detail_diff"));
+            m.SetTexture("_DetailNormalMap", Texture("detail_nor"));
+            m.SetTextureScale("_DetailAlbedoMap", Vector2.one * repeat);
+            m.SetFloat("_DetailAlbedoMapScale", 1f);
+            m.SetFloat("_DetailNormalMapScale", strength);
+            m.EnableKeyword("_DETAIL_MULX2");
+        }
+
+        /// <summary>속이 비치는 유리.</summary>
+        public Material Glass(string name, Color tint, float smoothness)
+        {
+            Material m = Lit(name, tint, 0f, smoothness);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_ZWrite", 0f); m.SetFloat("_Cull", (float)CullMode.Back);
+            m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_BlendModePreserveSpecular", 1f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            return m;
+        }
+
         public void Glow(Material m, Texture2D map, Color color)
         {
             m.EnableKeyword("_EMISSION");
@@ -197,7 +222,7 @@ namespace EscapeRoom.Editor
         }
 
         /// <summary>조명을 굽는다. ESCAPEROOM_BAKE=draft면 확인용으로 빠르게 굽는다.</summary>
-        public void Bake(Scene scene, string defaultReflection, float texels = 28f)
+        public void Bake(Scene scene, string defaultReflection, float texels = 28f, float ao = 0.35f)
         {
             bool draft = Environment.GetEnvironmentVariable("ESCAPEROOM_BAKE") == "draft";
             string path = Folder + "/Lighting/" + prefix + "_Lighting.lighting";
@@ -215,7 +240,7 @@ namespace EscapeRoom.Editor
             s.indirectSampleCount = draft ? 64 : 128;
             s.environmentSampleCount = 32;
             s.maxBounces = 3;
-            s.ao = true; s.aoMaxDistance = 0.35f; s.aoExponentIndirect = 1.2f; s.aoExponentDirect = 0.35f;
+            s.ao = true; s.aoMaxDistance = ao; s.aoExponentIndirect = 1.2f; s.aoExponentDirect = 0.35f;
             s.filteringMode = LightingSettings.FilterMode.Auto;
             EditorUtility.SetDirty(s);
             Lightmapping.lightingSettings = s;
@@ -252,6 +277,24 @@ namespace EscapeRoom.Editor
             Unlit(dust.GetComponent<ParticleSystemRenderer>(), material);
         }
 
+        /// <summary>두 점을 잇는 빛줄기. 얇은 면을 돌려 겹쳐 부피처럼 보이게 한다.</summary>
+        public GameObject Beam(string name, Transform parent, Vector3 from, Vector3 to, float w0, float w1, float fade, string material)
+        {
+            Root = parent;
+            Vector3 way = (to - from).normalized, a = Vector3.Cross(way, Mathf.Abs(way.y) > 0.99f ? Vector3.right : Vector3.up).normalized, b = Vector3.Cross(way, a);
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            for (int i = 0; i < 6; i++)
+            {
+                float t = i * Mathf.PI / 6f;
+                Vector3 side = a * Mathf.Cos(t) + b * Mathf.Sin(t);
+                int k = v.Count;
+                v.AddRange(new[] { from - side * w0, from + side * w0, to + side * w1, to - side * w1 });
+                uv.AddRange(new[] { new Vector2(0f, 0.04f), new Vector2(1f, 0.04f), new Vector2(1f, fade), new Vector2(0f, fade) });
+                tri.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+            }
+            return Shape(name, v, uv, tri, material);
+        }
+
         public void Probes(IEnumerable<Vector3> positions)
         {
             var probes = new GameObject("LightProbes").AddComponent<LightProbeGroup>();
@@ -259,7 +302,7 @@ namespace EscapeRoom.Editor
             probes.probePositions = positions.ToArray();
         }
 
-        public ReflectionProbe Reflection(string name, Vector3 at, Bounds box, int resolution = 512, bool sky = false)
+        public ReflectionProbe Reflection(string name, Vector3 at, Bounds box, int resolution = 512, bool sky = false, float far = 40f)
         {
             var r = new GameObject(name).AddComponent<ReflectionProbe>();
             r.transform.SetParent(Root, false);
@@ -272,7 +315,7 @@ namespace EscapeRoom.Editor
             r.center = box.center - at;
             r.blendDistance = 0f;
             r.nearClipPlane = 0.1f;
-            r.farClipPlane = 40f;
+            r.farClipPlane = far;
             r.clearFlags = sky ? ReflectionProbeClearFlags.Skybox : ReflectionProbeClearFlags.SolidColor;
             r.backgroundColor = Color.black;
             return r;

@@ -107,9 +107,9 @@ namespace EscapeRoom.Tests
         }
 
         /// <summary>걸어서 옮긴다. 가는 길이 막혀 있으면 실패한다.</summary>
-        protected IEnumerator Walk(float x, float z)
+        protected IEnumerator Walk(float x, float z, float y = 0f)
         {
-            var to = new Vector3(x, 0f, z);
+            var to = new Vector3(x, y, z);
             Assert.IsTrue(session.Player.WalkTo(to), $"갈 수 없다: ({x}, {z}), 지금 {session.Player.Position}");
             yield return Until(() => (session.Player.Position - to).sqrMagnitude < 0.2f, $"({x}, {z}) 도착", 25f);
         }

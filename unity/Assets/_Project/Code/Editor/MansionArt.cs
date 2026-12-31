@@ -434,23 +434,7 @@ namespace EscapeRoom.Editor
             return (gentle, wake);
         }
 
-        /// <summary>두 점을 잇는 빛줄기.</summary>
-        public static GameObject Beam(string name, Transform parent, Vector3 from, Vector3 to, float w0, float w1, float fade)
-        {
-            kit.Root = parent;
-            Vector3 way = (to - from).normalized, a = Vector3.Cross(way, Vector3.up).normalized, b = Vector3.Cross(way, a);
-            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
-            for (int i = 0; i < 6; i++)
-            {
-                float t = i * Mathf.PI / 6f;
-                Vector3 side = a * Mathf.Cos(t) + b * Mathf.Sin(t);
-                int k = v.Count;
-                v.AddRange(new[] { from - side * w0, from + side * w0, to + side * w1, to - side * w1 });
-                uv.AddRange(new[] { new Vector2(0f, 0.04f), new Vector2(1f, 0.04f), new Vector2(1f, fade), new Vector2(0f, fade) });
-                tri.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
-            }
-            return kit.Shape(name, v, uv, tri, "moon_beam");
-        }
+        public static GameObject Beam(string name, Transform parent, Vector3 from, Vector3 to, float w0, float w1, float fade) => kit.Beam(name, parent, from, to, w0, w1, fade, "moon_beam");
 
         static void Probes()
         {

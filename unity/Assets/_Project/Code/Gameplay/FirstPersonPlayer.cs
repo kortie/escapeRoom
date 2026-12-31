@@ -28,6 +28,10 @@ namespace EscapeRoom.Gameplay
             agent = GetComponent<NavMeshAgent>();
             agent.enabled = false;
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) position = hit.position;
+            // 카메라는 몸에 붙어 있다. 몸을 멀리 옮길 때 딸려 가면 탈것에서 내리는 순간 화면이 엉뚱한 곳으로 튄다.
+            Transform cam = view.transform;
+            Vector3 seen = cam.position;
+            Quaternion turn = cam.rotation;
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             agent.speed = speed;
             agent.acceleration = 12f;
@@ -37,6 +41,7 @@ namespace EscapeRoom.Gameplay
             agent.enabled = true;
             pitch = 0f;
             head.localRotation = Quaternion.identity;
+            cam.SetPositionAndRotation(seen, turn);
         }
 
         public bool WalkTo(Vector3 point)

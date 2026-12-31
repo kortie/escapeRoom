@@ -18,7 +18,7 @@ namespace EscapeRoom.Editor
         const string Pictures = "Assets/_Project/Shared/Home/";
 
         /// <summary>출시할 맵. 화면에 이 순서로 나온다.</summary>
-        public static readonly (string map, string scene)[] Maps = { (MansionScene.MapPath, MansionScene.ScenePath) };
+        public static readonly (string map, string scene)[] Maps = { (MansionScene.MapPath, MansionScene.ScenePath), (KitchenScene.MapPath, KitchenScene.ScenePath) };
 
         public static IEnumerable<string> Scenes => new[] { ScenePath }.Concat(Maps.Select(m => m.scene));
 

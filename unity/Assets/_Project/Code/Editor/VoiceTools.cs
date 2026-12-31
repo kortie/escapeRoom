@@ -38,7 +38,7 @@ namespace EscapeRoom.Editor
             {
                 SerializedProperty p = new SerializedObject(target).GetIterator();
                 while (p.NextVisible(true))
-                    if (p.propertyType == SerializedPropertyType.String && (p.name == "text" || p.name.EndsWith("Text"))) found.Add(p.stringValue);
+                    if (p.propertyType == SerializedPropertyType.String && (p.name == "text" || p.name.EndsWith("Text") || p.propertyPath.Contains("Texts.Array"))) found.Add(p.stringValue);
             }
             return found.Where(t => !string.IsNullOrEmpty(t)).Distinct().OrderBy(t => t, StringComparer.Ordinal).ToList();
         }

@@ -32,6 +32,7 @@ namespace EscapeRoom.Gameplay
 
         readonly Dictionary<int, Gesture> gestures = new Dictionary<int, Gesture>();
         readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+        readonly List<Collider> parts = new List<Collider>();
         GameContext game;
         Interactable pending;
         float blend;
@@ -184,9 +185,12 @@ namespace EscapeRoom.Gameplay
         bool InRange(Interactable target)
         {
             Vector3 eye = player.Head.position;
-            Collider c = target.GetComponentInChildren<Collider>();
-            Vector3 nearest = c ? c.bounds.ClosestPoint(eye) : target.transform.position;
-            return Vector3.ProjectOnPlane(nearest - eye, Vector3.up).magnitude <= target.Range;
+            // 저울과 그 앞의 재료처럼 여러 조각으로 된 물체는 가장 가까운 조각까지 잰다.
+            target.GetComponentsInChildren(parts);
+            if (parts.Count == 0) return Flat(target.transform.position - eye) <= target.Range;
+            foreach (Collider c in parts) if (c.GetComponentInParent<Interactable>() == target && Flat(c.bounds.ClosestPoint(eye) - eye) <= target.Range) return true;
+            return false;
+            static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
         }
 
         public void Use(Interactable target)

@@ -149,7 +149,7 @@ escapeRoom/
    │  ├ Shared/         공용 재질, 프리팹, UI
    │  └ Maps/
    │     ├ Mansion/     씬, 데이터, 아트, 오디오
-   │     └ TinyKitchen/
+   │     └ Kitchen/      같은 구조
    ├ Packages/
    └ ProjectSettings/
 ```
