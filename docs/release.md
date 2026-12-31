@@ -13,10 +13,10 @@ tools/build_release.sh            시험용 키로 서명한 AAB (.verify/escape
 ```
 export ESCAPEROOM_KEYSTORE=/안전한/곳/upload.keystore ESCAPEROOM_KEY=upload
 read -rs ESCAPEROOM_KEYSTORE_PASS; read -rs ESCAPEROOM_KEY_PASS; export ESCAPEROOM_KEYSTORE_PASS ESCAPEROOM_KEY_PASS
-ESCAPEROOM_VERSION_CODE=2 tools/build_release.sh     올릴 때마다 번호를 1씩 늘린다
+ESCAPEROOM_VERSION_CODE=3 tools/build_release.sh     올릴 때마다 번호를 1씩 늘린다 (버전 1.1의 기본값은 2)
 ```
 
-맵 1은 앱에 들어 있고, 맵 2는 `KitchenPack` 에셋 팩으로 따로 올라가 처음 누를 때 내려받는다.
+맵 1은 앱에 들어 있고, 맵 2는 `KitchenPack`, 맵 3은 `NewYearPack` 에셋 팩으로 따로 올라가 처음 누를 때 내려받는다.
 맵을 더 넣을 때는 `HomeBuilder.Maps`에 팩 이름과 크기를 적으면 된다.
 
 ## 직접 할 일
@@ -34,6 +34,6 @@ ESCAPEROOM_VERSION_CODE=2 tools/build_release.sh     올릴 때마다 번호를 
 
 ## 폰에서 다운로드 시험하기
 
-`tools/verify.py 5 --device <시리얼>`은 AAB를 Play와 같은 방식으로 나눠 설치하고 맵 2를 실제로 내려받아 연다.
+`tools/verify.py 6 --device <시리얼>`은 AAB를 Play와 같은 방식으로 나눠 설치하고 맵 2와 맵 3을 실제로 내려받아 연다.
 다만 팩을 인터넷이 아니라 폰의 저장 공간에서 가져오므로 **네트워크가 끊기는 경우와 와이파이 대기는 확인할 수 없다**([Android 문서](https://developer.android.com/guide/playcore/asset-delivery/test)).
 그 처리는 `DeliveryTests`가 가짜 다운로드로 확인하고, 실제 끊김은 비공개 테스트에서 확인한다(M5-1).

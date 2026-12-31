@@ -16,7 +16,7 @@ MAPS = HERE.parents[1] / "unity/Assets/_Project/Maps"
 RATE, STEPS, SPEED = 44100, 12, 1.0
 # 맵마다 목소리와 높이. 어린이 목소리는 제공되지 않아, 높은 목소리를 느리게 읽힌 뒤 빠르게 재생해 만든다.
 # 목소리의 높이와 울림이 함께 올라가 작은 체구에서 나는 소리가 된다. 길이는 그대로다.
-VOICES = {"Mansion": ("M5", 1.0), "Kitchen": ("F2", 1.22)}
+VOICES = {"Mansion": ("M5", 1.0), "Kitchen": ("F2", 1.22), "NewYear": ("F2", 1.22)}
 HOURS = "영 한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두".split()
 DIGIT = " 일 이 삼 사 오 육 칠 팔 구".split(" ")
 

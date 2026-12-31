@@ -180,7 +180,7 @@ namespace EscapeRoom.Tests.EditMode
                 foreach (string file in Directory.GetFiles("Assets/_Project/Code/" + dir, "*.cs", SearchOption.AllDirectories))
                 {
                     string text = string.Join("\n", File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//")));
-                    foreach (string word in new[] { "\"kitchen", "\"mansion", "Kitchen", "Mansion" }) StringAssert.DoesNotContain(word, text, file);
+                    foreach (string word in new[] { "\"kitchen", "\"mansion", "\"newyear", "Kitchen", "Mansion", "NewYear" }) StringAssert.DoesNotContain(word, text, file);
                 }
         }
 

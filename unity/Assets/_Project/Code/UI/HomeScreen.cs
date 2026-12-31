@@ -87,15 +87,19 @@ namespace EscapeRoom.UI
         {
             Button b = UiFactory.Button("Map " + card.id, row, font, "", () => Choose(card), new Color(0.12f, 0.14f, 0.18f, 1f));
             var size = b.GetComponent<LayoutElement>();
-            size.preferredWidth = 660f;
+            float width = Mathf.Min(660f, (1500f - 40f * (catalog.maps.Count - 1)) / catalog.maps.Count);
+            size.preferredWidth = width;
             size.preferredHeight = 600f;
             RectTransform picture = UiFactory.Rect("Picture", b.transform, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(-24f, 330f));
             var image = picture.gameObject.AddComponent<RawImage>();
             image.texture = card.picture;
+            // 카드가 좁아지면 그림을 찌그러뜨리지 않고 양옆을 자른다.
+            float shown = card.picture ? Mathf.Min(1f, (width - 24f) / 330f * card.picture.height / card.picture.width) : 1f;
+            image.uvRect = new Rect((1f - shown) / 2f, 0f, shown, 1f);
             image.raycastTarget = false;
             Line(b.transform, "Name", 42, -356f, 60f, card.title, Color.white);
             Line(b.transform, "Mood", 28, -418f, 40f, Spooky(card.spookiness), new Color(1f, 0.82f, 0.5f));
-            Line(b.transform, "Summary", 28, -462f, 80f, card.summary, new Color(1f, 1f, 1f, 0.8f));
+            Line(b.transform, "Summary", 26, -462f, 84f, card.summary, new Color(1f, 1f, 1f, 0.8f));
             Line(b.transform, "Note", 26, -548f, 40f, Note(card) ?? "", new Color(0.7f, 0.85f, 1f));
             notes[card] = b.transform.Find("Note").GetComponent<Text>();
         }
@@ -112,7 +116,7 @@ namespace EscapeRoom.UI
             r.sizeDelta = new Vector2(-40f, height);
         }
 
-        static string Spooky(int level) => level == 0 ? "으스스함: 없음 (밝고 재미있어요)" : "으스스함: " + new string('●', level) + new string('○', 3 - level);
+        static string Spooky(int level) => level == 0 ? "으스스함: 없음" : "으스스함: " + new string('●', level) + new string('○', 3 - level);
 
         void Choose(MapCard card)
         {

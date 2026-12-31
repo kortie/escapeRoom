@@ -16,7 +16,7 @@ namespace EscapeRoom.Editor
             return parts.Length > 2 && parts[1] == sub;
         }
 
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessTexture()
         {
@@ -29,7 +29,7 @@ namespace EscapeRoom.Editor
             t.streamingMipmaps = false;
             t.maxTextureSize = 2048;
             t.alphaIsTransparency = !normal && !mask && assetPath.EndsWith(".png");
-            t.anisoLevel = assetPath.Contains("herringbone") || assetPath.Contains("rug") || assetPath.Contains("floor_tiles") || assetPath.Contains("oak_wood") || assetPath.Contains("notes_") ? 6 : 2;
+            t.anisoLevel = assetPath.Contains("herringbone") || assetPath.Contains("rug") || assetPath.Contains("floor_tiles") || assetPath.Contains("oak_wood") || assetPath.Contains("notes_") || assetPath.Contains("hinoki") || assetPath.Contains("snow_") || assetPath.Contains("clue") ? 6 : 2;
             t.wrapMode = assetPath.Contains("night") || assetPath.Contains("sky_") || assetPath.Contains("halo") || assetPath.Contains("ivy") || assetPath.Contains("hedge") || assetPath.Contains("tree_") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
             t.SetPlatformTextureSettings(new TextureImporterPlatformSettings
             {

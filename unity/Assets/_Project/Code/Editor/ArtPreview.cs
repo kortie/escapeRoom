@@ -12,7 +12,7 @@ namespace EscapeRoom.Editor
     {
         static readonly (string scene, (string name, Vector3 at, Vector3 look)[] views)[] Maps =
         {
-            (MansionScene.ScenePath, Mansion), (KitchenScene.ScenePath, Kitchen),
+            (MansionScene.ScenePath, Mansion), (KitchenScene.ScenePath, Kitchen), (NewYearScene.ScenePath, NewYear),
         };
 
         static (string name, Vector3 at, Vector3 look)[] Mansion => new[]
@@ -49,6 +49,23 @@ namespace EscapeRoom.Editor
             ("k23_wide", new Vector3(-20f, 50f, -40f), new Vector3(20f, 16f, 20f)), ("k24_benchback", new Vector3(-43f, 23.5f, -9f), new Vector3(-20f, 24f, 4f)),
         };
 
+        static (string name, Vector3 at, Vector3 look)[] NewYear => new[]
+        {
+            ("n01_start", new Vector3(1.6f, 1.5f, 1f), new Vector3(-2.2f, 1.1f, 5.6f)), ("n02_roomback", new Vector3(-1f, 1.5f, 6.2f), new Vector3(3f, 1.2f, 0.6f)),
+            ("n03_dolls", new Vector3(-2.4f, 1.62f, 4.62f), new Vector3(-2.4f, 1.36f, 6.7f)), ("n04_sheep", new Vector3(-0.9f, 1.5f, 2.2f), new Vector3(-2.7f, 0.4f, 3.7f)),
+            ("n05_kitchen", new Vector3(4.6f, 1.5f, 1.2f), new Vector3(9.2f, 1f, 5f)), ("n06_stove", new Vector3(7.28f, 1.82f, 4.1f), new Vector3(8.95f, 1.02f, 4.1f)),
+            ("n07_kitchennorth", new Vector3(8f, 1.5f, 2f), new Vector3(5.4f, 0.9f, 6.6f)), ("n08_kitchensouth", new Vector3(7.6f, 1.5f, 5.6f), new Vector3(6.2f, 0.7f, 0.3f)),
+            ("n09_yardout", new Vector3(1.1f, 1.5f, 7.6f), new Vector3(1.6f, 1.6f, 20f)), ("n10_yardwest", new Vector3(3f, 1.5f, 9f), new Vector3(-7f, 1.1f, 13.6f)),
+            ("n11_yardeast", new Vector3(0f, 1.5f, 9.4f), new Vector3(10f, 1f, 13f)), ("n12_bells", new Vector3(-4.4f, 1.86f, 14.35f), new Vector3(-4.4f, 1.98f, 16.6f)),
+            ("n13_gate", new Vector3(2.2f, 1.5f, 15.6f), new Vector3(2.4f, 1.5f, 20f)), ("n14_lock", new Vector3(4.42f, 1.36f, 18.76f), new Vector3(4.42f, 1.30f, 19.68f)),
+            ("n15_house", new Vector3(3f, 1.5f, 18.6f), new Vector3(0f, 1.7f, 7f)), ("n16_hill", new Vector3(2.2f, 1.5f, 21f), new Vector3(2.6f, 1.9f, 30f)),
+            ("n17_fire", new Vector3(-2.7f, 1.42f, 25.35f), new Vector3(-2.7f, 1.16f, 27.6f)), ("n18_bell", new Vector3(3.2f, 1.5f, 24.2f), new Vector3(6.5f, 1.7f, 28f)),
+            ("n19_hillback", new Vector3(4f, 1.5f, 32.6f), new Vector3(1f, 1.6f, 20f)), ("n20_moon", new Vector3(-1f, 1.6f, 22f), new Vector3(8f, 8f, 34f)),
+            ("n21_recipe", new Vector3(8.77f, 1.58f, 4.1f), new Vector3(9.72f, 1.58f, 4.1f)), ("n22_note", new Vector3(-0.45f, 1.36f, 18.75f), new Vector3(-0.45f, 1.36f, 19.7f)),
+            ("n23_board", new Vector3(-4.35f, 1.42f, 26.81f), new Vector3(-4.35f, 1.42f, 27.76f)), ("n24_wide", new Vector3(11f, 5.5f, 8f), new Vector3(-1f, 0.5f, 16f)),
+            ("n25_fireworks", new Vector3(-2.7f, 1.42f, 25.1f), new Vector3(-2.7f, 1.12f, 27.6f)), ("n26_ending", new Vector3(-0.6f, 1.5f, 21.4f), new Vector3(1f, 3.2f, 30f)),
+        };
+
         public static void Run()
         {
             string folder = Environment.GetEnvironmentVariable("ESCAPEROOM_SHOTS");
@@ -79,6 +96,10 @@ namespace EscapeRoom.Editor
                 foreach ((string name, Vector3 at, Vector3 look) in views)
                 {
                     cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at, name == "l_diary" ? Vector3.left : Vector3.up));
+                    // 불꽃놀이는 하나씩 터진 순간을 골라 멈춰 둔다.
+                    if (name is "n25_fireworks" or "n26_ending")
+                        foreach (ParticleSystem p in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include))
+                            if (p.name is "Shell" or "Flash") { for (Transform up = p.transform; up; up = up.parent) up.gameObject.SetActive(true); p.useAutoRandomSeed = false; p.randomSeed = 7; p.Simulate(p.main.startDelay.constant + 0.35f + 0.2f * (p.transform.GetSiblingIndex() / 2 % 4), true, true); }
                     cam.Render(); cam.Render(); // 첫 그림은 후처리와 반사가 준비되기 전일 수 있다.
                     RenderTexture.active = target;
                     image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);

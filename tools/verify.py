@@ -24,7 +24,7 @@ PACKAGE = "com.juanstudio.escapeRoom"
 FORBIDDEN = ("analytics", "purchasing", "advertisement", "ads.")
 # Unity가 시작할 때 에셋 팩 라이브러리가 있는지 찾아보며 남기는 로그. 개발용 APK에는 에셋 팩이 없어 늘 남는다. 출시본 검사에는 쓰지 않는다.
 KNOWN_LOG = ('ClassNotFoundException: Didn\'t find class "com.google.android.play.core.assetpacks.AssetPackManager"',)
-PACK = "KitchenPack"
+PACKS = {"맵 2": "KitchenPack", "맵 3": "NewYearPack"}
 # 에셋 팩을 내려받는 Google Play 라이브러리가 요구하는 권한. 설치할 때 묻지 않고 개인정보에 닿지 않는다.
 DELIVERY_PERMISSIONS = {"android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_DATA_SYNC", "android.permission.ACCESS_NETWORK_STATE", "android.permission.INTERNET",
                         "android.permission.WAKE_LOCK", "android.permission.RECEIVE_BOOT_COMPLETED"}
@@ -52,11 +52,16 @@ def unity(name, *args, graphics=False, timeout=900, **env):
     return code, errors
 
 
-def test(platform):
-    out = WORK / f"{platform}.xml"
+def test(platform, name=None, category=None):
+    """category를 주면 그 단계의 테스트만(앞에 !를 붙이면 그 단계만 빼고) name 복사본에서 돌린다."""
+    name = name or platform
+    out = WORK / f"{name}.xml"
+    if not (WORK / name / "Library").exists() and (WORK / platform / "Library").exists():
+        (WORK / name).mkdir(parents=True, exist_ok=True)
+        run(["rsync", "-a", WORK / platform / "Library", WORK / name], 600, check=True)
     out.unlink(missing_ok=True)
-    code, errors = unity(platform, "-runTests", "-testPlatform", platform, "-testResults", out,
-                         graphics=platform == "PlayMode", ESCAPEROOM_SHOTS=str(SHOTS))
+    code, errors = unity(name, "-runTests", "-testPlatform", platform, "-testResults", out, *(["-testCategory", category] if category else []),
+                         graphics=platform == "PlayMode", timeout=1800, ESCAPEROOM_SHOTS=str(SHOTS))
     cases = []
     if out.exists():
         def walk(node, stages):
@@ -95,12 +100,13 @@ def check_release(code, errors):
     report(5, "출시용 AAB 빌드", code == 0 and AAB.exists(), " / ".join(errors[:3]) or (f"{AAB.stat().st_size / 1e6:.1f}MB" if AAB.exists() else f"종료 코드 {code}"))
     if not AAB.exists(): return
     base = bundletool("dump", "manifest", "--bundle", AAB).stdout
-    pack = bundletool("dump", "manifest", "--bundle", AAB, "--module", PACK).stdout
     permissions = set(re.findall(r'<uses-permission[^>]*android:name="([^"]+)"', base))
     extra = {p for p in permissions if not p.startswith(PACKAGE)} - DELIVERY_PERMISSIONS
     report(5, "출시본 권한", bool(base) and not extra, ", ".join(sorted(extra)) or f"다운로드용 {len(permissions & DELIVERY_PERMISSIONS)}개뿐")
     report(5, "출시본은 디버그 불가", bool(base) and 'android:debuggable="true"' not in base)
-    report(5, "맵 2는 필요할 때 받기", "on-demand" in pack and 'type="asset-pack"' in pack.replace("dist:", ""))
+    for stage, (name, module) in zip((5, 6), PACKS.items()):
+        pack = bundletool("dump", "manifest", "--bundle", AAB, "--module", module).stdout
+        report(stage, f"{name}는 필요할 때 받기".replace("3는", "3은"), "on-demand" in pack and 'type="asset-pack"' in pack.replace("dist:", ""))
     APKS.unlink(missing_ok=True)
     made = bundletool("build-apks", "--bundle", AAB, "--output", APKS, "--local-testing", "--overwrite")
     size = bundletool("get-size", "total", "--apks", APKS).stdout.strip().splitlines() if APKS.exists() else []
@@ -109,13 +115,18 @@ def check_release(code, errors):
 
 
 def delivery(serial):
-    """AAB를 Play처럼 나눠 설치하고, 맵 2를 눌러 내려받아 여는 데까지 본다. 저장은 지우지 않는다."""
+    """AAB를 Play처럼 나눠 설치하고, 맵 2와 맵 3을 차례로 눌러 내려받아 여는 데까지 본다. 저장은 지우지 않는다."""
     adb = [SDK / "platform-tools/adb", "-s", serial]
     sh = lambda *a, t=30: run([*adb, "shell", *a], t).stdout.strip()
     if not APKS.exists(): return report(5, "출시본 폰 설치", False, "APKS가 없음")
     done = bundletool("install-apks", "--apks", APKS, "--adb", adb[0], "--device-id", serial)
     report(5, "출시본 폰 설치", done.returncode == 0, "" if done.returncode == 0 else (done.stdout + done.stderr)[-300:])
     if done.returncode: return
+    for stage, name, scene, offset in ((5, "맵 2를", "Kitchen", 0), (6, "맵 3을", "NewYear", 513)): open_pack(adb, sh, stage, name, scene, offset)
+
+
+def open_pack(adb, sh, stage, name, scene, offset):
+    """앱을 새로 켜고 화면 가운데에서 offset만큼 떨어진 카드를 눌러 그 맵이 열리는지 본다."""
     sh("am", "force-stop", PACKAGE)
     since = sh("date", "+'%m-%d %H:%M:%S.000'")
     sh("am", "start", "-n", f"{PACKAGE}/com.unity3d.player.UnityPlayerActivity")
@@ -127,21 +138,21 @@ def delivery(serial):
             time.sleep(2)
         return False
     time.sleep(8)
-    # 두 번째 카드의 자리. 화면 크기에 맞춰 1600x900 기준에서 계산한다.
+    # 카드의 자리. 화면 크기에 맞춰 1600x900 기준에서 계산한다.
     # 폴더블은 화면이 둘이라 설정값 대신 지금 켜진 화면을 찍어 크기를 읽는다.
     shot = subprocess.run([*map(str, adb), "exec-out", "screencap", "-p"], capture_output=True, timeout=30).stdout
     head = shot.index(b"\x89PNG")
     w, h = int.from_bytes(shot[head + 16:head + 20], "big"), int.from_bytes(shot[head + 20:head + 24], "big")
     scale = min(w / 1600, h / 900)
-    sh("input", "tap", str(round(w / 2 + 350 * scale)), str(round(h / 2)))
-    opened = wait("MAP opened Kitchen", 90)
+    sh("input", "tap", str(round(w / 2 + offset * scale)), str(round(h / 2)))
+    opened = wait(f"MAP opened {scene}", 90)
     time.sleep(3)
     text, pid = log(), sh("pidof", PACKAGE)
-    (WORK / "release.log").write_text(text)
-    report(5, "맵 2를 내려받아 열기", opened and "MAP pack ready" in text, "" if opened else "맵이 열리지 않음 (.verify/release.log)")
+    (WORK / f"release-{scene}.log").write_text(text)
+    report(stage, f"{name} 내려받아 열기", opened and "MAP pack ready" in text, "" if opened else f"맵이 열리지 않음 (.verify/release-{scene}.log)")
     mine = [l for l in text.splitlines() if pid and re.search(rf"\b{pid}\b", l)]
     bad = [l for l in mine if re.search(r" E Unity |FATAL EXCEPTION|Exception:|signal \d+ \(SIG", l)]
-    report(5, "출시본 오류 로그 없음", bool(pid) and not bad, " / ".join(bad[:3])[:500])
+    report(stage, f"출시본 오류 로그 없음 ({scene})", bool(pid) and not bad, " / ".join(bad[:3])[:500])
 
 
 def check_apk():
@@ -164,15 +175,16 @@ def automatic(stage):
     report(0, "광고·분석·결제 패키지 없음", not bad, ", ".join(bad))
     if SHOTS.exists(): shutil.rmtree(SHOTS)
     SHOTS.mkdir(parents=True)
-    with ThreadPoolExecutor(3) as pool:
-        tests = [pool.submit(test, p) for p in ("EditMode", "PlayMode")]
+    with ThreadPoolExecutor(4) as pool:
+        # 플레이 테스트는 실제 시간으로 흐르므로 맵 3 것을 나눠 동시에 돌린다. 두 묶음을 합치면 전체다.
+        tests = [pool.submit(test, *a) for a in (("EditMode",), ("PlayMode", "PlayMode", "!Stage6"), ("PlayMode", "PlayMode6", "Stage6"))]
         built = pool.submit(build)
         done, (code, errors) = [t.result() for t in tests], built.result()
     report(0, "Android 빌드", code == 0 and APK.exists(), " / ".join(errors[:3]) or (f"{APK.stat().st_size / 1e6:.1f}MB" if APK.exists() else f"종료 코드 {code}"))
     if APK.exists(): check_apk()
 
     cases = [c for _, _, group in done for c in group]
-    for (code, errors, group), name in zip(done, ("규칙", "플레이")):
+    for (code, errors, group), name in zip(done, ("규칙", "플레이", "맵 3 플레이")):
         report(0, f"{name} 테스트 실행", code == 0 and bool(group), " / ".join(errors[:3]) or f"종료 코드 {code}, {len(group)}개")
     untagged = [c[1] for c in cases if not c[0]]
     report(0, "모든 테스트에 단계 표시", not untagged, ", ".join(untagged))
@@ -182,19 +194,20 @@ def automatic(stage):
         # 테스트가 없는 단계를 통과로 처리하지 않는다.
         report(n, "자동 테스트", bool(own) and not failed, "; ".join(failed) or f"{len(own)}개" if own else "이 단계의 테스트가 없음")
     if stage >= 5: check_release(*build_release())
-    if stage >= 4: map_added_without_app_change()
+    if stage >= 4: map_added_without_app_change(4, "맵 2", "Kitchen")
+    if stage >= 6: map_added_without_app_change(6, "맵 3", "NewYear")
 
 
-def map_added_without_app_change():
-    """맵 2를 넣은 변경이 App과 Core를 건드리지 않았는지 본다. 커밋 전이면 작업 중인 파일을 마지막 커밋과 비교한다."""
+def map_added_without_app_change(stage, name, scene):
+    """맵을 넣은 변경이 App과 Core를 건드리지 않았는지 본다. 커밋 전이면 작업 중인 파일을 마지막 커밋과 비교한다."""
     git = lambda *a: run(["git", "-C", ROOT, *a], 60).stdout.strip()
-    code = "unity/Assets/_Project/Code/"
-    added = git("log", "--diff-filter=A", "--format=%H", "--", "unity/Assets/_Project/Maps/Kitchen/Kitchen.unity").split()
+    code, path = "unity/Assets/_Project/Code/", f"Assets/_Project/Maps/{scene}/{scene}.unity"
+    added = git("log", "--diff-filter=A", "--format=%H", "--", "unity/" + path).split()
     where = [code + "App", code + "Core"]
     if added: changed = git("diff", "--name-only", added[-1] + "^", added[-1], "--", *where)
     else: changed = "\n".join(filter(None, (git("diff", "--name-only", "HEAD", "--", *where), git("ls-files", "--others", "--exclude-standard", "--", *where))))
-    exists = bool(added) or (PROJECT / "Assets/_Project/Maps/Kitchen/Kitchen.unity").exists()
-    report(4, "맵 2 추가가 App과 Core를 바꾸지 않음", exists and not changed, changed.replace("\n", ", ") or ("" if exists else "맵 2가 없음"))
+    exists = bool(added) or (PROJECT / path).exists()
+    report(stage, f"{name} 추가가 App과 Core를 바꾸지 않음", exists and not changed, changed.replace("\n", ", ") or ("" if exists else f"{name}이(가) 없음"))
 
 
 def device(serial):
@@ -228,7 +241,7 @@ def performance(serial):
     sh("am", "force-stop", PACKAGE)
     since = sh("date", "+'%m-%d %H:%M:%S.000'")
     sh("am", "start", "-n", f"{PACKAGE}/com.unity3d.player.UnityPlayerActivity", "-e", "unity", "-perf")
-    lines, end = [], time.time() + 240
+    lines, end = [], time.time() + 360
     while time.time() < end and not any("PERF done" in l for l in lines):
         time.sleep(3)
         lines = [l for l in run([*adb, "logcat", "-d", "-T", since, "-s", "Unity:I"], 60).stdout.splitlines() if "PERF " in l]
@@ -253,7 +266,7 @@ def manual(stage):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", type=int, choices=range(0, 6))
+    parser.add_argument("stage", type=int, choices=range(0, 7))
     parser.add_argument("--device")
     parser.add_argument("--device-only", action="store_true")
     args = parser.parse_args()

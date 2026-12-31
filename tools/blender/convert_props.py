@@ -37,8 +37,17 @@ KITCHEN = {
     "Teapot": ("tea_set_01", 5000, "teapot", None), "Cup": ("tea_set_01", 3000, "cup_small_01", None), "Saucer": ("tea_set_01", 2000, "saucer_circular_03", None), "SugarCup": ("tea_set_01", 3500, "sugar_cup", None),
     "Gazania": ("flower_gazania", 5000, "flower_gazania_a", None), "Gazania2": ("flower_gazania", 5000, "flower_gazania_c", None), "Iceplant": ("crystalline_iceplant", 4000, "iceplant_a", None), "ClayPot": ("planter_pot_clay", 1500, "", None),
 }
-CENTER = {"Teapot", "Cup", "Saucer", "SugarCup", "Gazania", "Gazania2", "Iceplant", "SweetPotato", "Lemon"}      # 묶음 속 위치를 버리고 바닥 가운데를 원점으로
+# 맵 3. 실제 크기로 쓴다.
+NEWYEAR = {
+    "TeaTable": ("chinese_tea_table", 3000, "", None), "Wardrobe": ("chinese_cabinet", 6000, "", None), "Vase1": ("ceramic_vase_01", 2500, "", None), "Vase3": ("ceramic_vase_03", 2500, "", None),
+    "Jug": ("jug_01", 2500, "", None), "BowlA": ("wooden_bowl_01", 1800, "", None), "BowlB": ("wooden_bowl_02", 1800, "", None), "Pear": ("food_pears_asian_01", 2500, "", None), "Apple": ("food_apple_01", 1600, "", None), "Ladle": ("wooden_spoon", 1000, "", None),
+    "Basket": ("wicker_basket_01", 3600, "", None), "Basket2": ("wicker_basket_02", 3600, "", None), "Bucket": ("wooden_bucket_01", 2200, "", None), "Barrel": ("wooden_barrels_01", 3000, "barrel01", None), "Board": ("wooden_cutting_board", 1200, "", None),
+    "FirePit": ("stone_fire_pit", 3900, "", None), "Broom": ("wooden_broom", 2000, "", None), "Stump": ("tree_stump_01", 2800, "", None), "Axe": ("wooden_axe", 1500, "", None), "Bench": ("painted_wooden_bench", 3000, "", None),
+    "Onion": ("yellow_onion", 2000, "", None),
+}
+CENTER = {"Pear", "Onion", "Barrel", "Teapot", "Cup", "Saucer", "SugarCup", "Gazania", "Gazania2", "Iceplant", "SweetPotato", "Lemon"}      # 묶음 속 위치를 버리고 바닥 가운데를 원점으로
 if "Kitchen" in str(out): PROPS = KITCHEN
+if "NewYear" in str(out): PROPS = NEWYEAR
 only = sys.argv[sys.argv.index("--") + 3:]                             # 이름을 더 적으면 그것만 바꾼다.
 tris = lambda o: (o.data.calc_loop_triangles(), len(o.data.loop_triangles))[1]
 

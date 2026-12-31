@@ -22,6 +22,7 @@ namespace EscapeRoom.Editor
         {
             (MansionScene.MapPath, MansionScene.ScenePath, "", 0),
             (KitchenScene.MapPath, KitchenScene.ScenePath, "KitchenPack", 50),
+            (NewYearScene.MapPath, NewYearScene.ScenePath, "NewYearPack", 56),
         };
 
         public static IEnumerable<string> Scenes => new[] { ScenePath }.Concat(Maps.Select(m => m.scene));

@@ -26,7 +26,7 @@ namespace EscapeRoom.Editor
         {
             PlayerSettings.companyName = "juanstudio";
             PlayerSettings.productName = "방탈출";
-            PlayerSettings.bundleVersion = "1.0";
+            PlayerSettings.bundleVersion = "1.1";
             NamedBuildTarget android = NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, "com.juanstudio.escapeRoom");
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
@@ -43,7 +43,7 @@ namespace EscapeRoom.Editor
             PlayerSettings.Android.resizeableActivity = true; // 폴더블을 접고 펼 때 화면을 다시 맞춘다.
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.enableFrameTimingStats = true; // 폰에서 GPU 시간을 잰다.
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.Android.bundleVersionCode = 2;
             SetIcon(android);
             SetSplash();
         }
@@ -87,7 +87,7 @@ namespace EscapeRoom.Editor
             ApplySettings();
             // ESCAPEROOM_MAP에 맵 이름을 주면 그 맵만 다시 만든다. 조명을 굽는 데 오래 걸리기 때문이다.
             string only = Environment.GetEnvironmentVariable("ESCAPEROOM_MAP");
-            foreach ((string name, Action build) in new (string, Action)[] { ("Mansion", MansionScene.Build), ("Kitchen", KitchenScene.Build) })
+            foreach ((string name, Action build) in new (string, Action)[] { ("Mansion", MansionScene.Build), ("Kitchen", KitchenScene.Build), ("NewYear", NewYearScene.Build) })
                 if (string.IsNullOrEmpty(only) || only == name) build();
             HomeBuilder.Build();
             AssetDatabase.SaveAssets();
