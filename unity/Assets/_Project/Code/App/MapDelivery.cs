@@ -109,8 +109,9 @@ namespace EscapeRoom.App
         {
             if (folder != null)
             {
-                string file = Path.Combine(folder, "map.bundle");
-                if (!File.Exists(file)) file = Path.Combine(folder, "assets", "map.bundle");
+                // 팩끼리 파일 이름이 같으면 AAB를 만들 수 없어 씬 이름을 쓴다.
+                string file = Path.Combine(folder, scene + ".bundle");
+                if (!File.Exists(file)) file = Path.Combine(folder, "assets", scene + ".bundle");
                 if (!Bundles.TryGetValue(file, out AssetBundle bundle) || !bundle) Bundles[file] = AssetBundle.LoadFromFile(file);
             }
             if (folder != null) Debug.Log("MAP pack ready " + folder);

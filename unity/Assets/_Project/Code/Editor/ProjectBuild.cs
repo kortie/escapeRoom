@@ -149,10 +149,12 @@ namespace EscapeRoom.Editor
             {
                 string folder = $"{Packs}/{m.pack}.androidpack";
                 string assets = folder + "/src/main/assets";
+                string bundle = $"{assets}/{Path.GetFileNameWithoutExtension(m.scene)}.bundle";
+                if (Directory.Exists(assets)) Directory.Delete(assets, true);
                 Directory.CreateDirectory(assets);
-                File.Copy($"{bundles}/{m.pack.ToLowerInvariant()}.bundle", assets + "/map.bundle", true);
+                File.Copy($"{bundles}/{m.pack.ToLowerInvariant()}.bundle", bundle, true);
                 File.WriteAllText(folder + "/build.gradle", "apply plugin: 'com.android.asset-pack'\n\nassetPack {\n    packName = \"" + m.pack + "\"\n    dynamicDelivery {\n        deliveryType = \"on-demand\"\n    }\n}\n");
-                Debug.Log($"맵 팩: {m.pack} ({new FileInfo(assets + "/map.bundle").Length / 1048576f:0.0} MB)");
+                Debug.Log($"맵 팩: {m.pack} ({new FileInfo(bundle).Length / 1048576f:0.0} MB)");
             }
             AssetDatabase.Refresh();
             return $"{bundles}/{Path.GetFileName(bundles)}.manifest";
