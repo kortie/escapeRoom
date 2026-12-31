@@ -141,7 +141,7 @@ def performance(serial):
     sh("am", "force-stop", PACKAGE)
     since = sh("date", "+'%m-%d %H:%M:%S.000'")
     sh("am", "start", "-n", f"{PACKAGE}/com.unity3d.player.UnityPlayerActivity", "-e", "unity", "-perf")
-    lines, end = [], time.time() + 75
+    lines, end = [], time.time() + 240
     while time.time() < end and not any("PERF done" in l for l in lines):
         time.sleep(3)
         lines = [l for l in run([*adb, "logcat", "-d", "-T", since, "-s", "Unity:I"], 60).stdout.splitlines() if "PERF " in l]

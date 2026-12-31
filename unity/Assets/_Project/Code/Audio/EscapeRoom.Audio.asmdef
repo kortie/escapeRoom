@@ -1,7 +1,7 @@
 {
   "name": "EscapeRoom.Audio",
   "rootNamespace": "EscapeRoom.Audio",
-  "references": ["EscapeRoom.Content"],
+  "references": ["EscapeRoom.Core", "EscapeRoom.Content"],
   "includePlatforms": [],
   "noEngineReferences": false
 }

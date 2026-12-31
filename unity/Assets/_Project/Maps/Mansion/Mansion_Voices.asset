@@ -15,69 +15,231 @@ MonoBehaviour:
   lines:
   - text: "'\uACF5\uBC29'\uC774\uB77C\uACE0 \uC0C8\uACA8\uC9C4 \uC5F4\uC1E0."
     clip: {fileID: 8300000, guid: ac46eea654d1169e79d3f27cd726bb8b, type: 3}
+  - text: "'\uACF5\uBC29'\uC774\uB77C\uACE0 \uC801\uD78C \uBB38\uC744 \uB204\uB974\uBA74 \uC5F4\uC1E0\uB85C \uC5F4\uB9B0\uB2E4."
+    clip: {fileID: 8300000, guid: 1ff6e010b7eef96c59c00f6210c1baf6, type: 3}
+  - text: "'\uACF5\uBC29'\uC774\uB77C\uACE0 \uC801\uD78C \uBB38\uC774\uB2E4. \uC5F4\uC1E0\uAC00 \uC788\uC5B4\uC57C \uC5F4 \uC218 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: 43b80467bca93afd2ad9268e2d502f6a, type: 3}
+  - text: "'\uB124\uAC00 \uC624\uB298 \uC548\uC5D0\uB294 \uB3CC\uC544\uC62C\uAC8C\uB77C\uACE0 \uD588\uC9C0. \uADF8\uB798\uC11C \uB098\uB294 \uC624\uB298\uC774 \uB05D\uB098\uC9C0 \uC54A\uAC8C \uBAA8\uB4E0 \uC2DC\uACC4\uB97C \uBA48\uCD94\uC5C8\uB2E8\uB2E4.'"
+    clip: {fileID: 8300000, guid: 0489e02ee4c6a01258ac9211c29901a9, type: 3}
+  - text: "'\uBC24\uAE38\uC774 \uBB34\uC12D\uC9C0 \uC54A\uAC8C \uB4F1\uBD88\uC744 \uCF1C \uB450\uACE0, \uBC1C\uC18C\uB9AC\uAC00 \uB4E4\uB9AC\uAC8C \uC778\uD615\uB3C4 \uAC77\uAC8C \uD588\uC9C0.'"
+    clip: {fileID: 8300000, guid: 5dfc65561db06ae98b9babe15d70169b, type: 3}
+  - text: "(\uB2E4\uC74C \uB0A0 \uC544\uCE68, \uC5C4\uB9C8\uAC00 30\uB144 \uB9CC\uC5D0 \uD604\uAD00\uC5D0 \uB4E4\uC5B4\uC120\uB2E4.)"
+    clip: {fileID: 8300000, guid: b4f5a9a6a492cc4c29b347f060aca9eb, type: 3}
   - text: "(\uB4F1 \uB4A4\uC5D0\uC11C \uBB38\uC774 \uCCA0\uCEE5 \uC7A0\uAE34\uB2E4.)"
     clip: {fileID: 8300000, guid: eb8fb688c47401f90a22c600f89c7493, type: 3}
+  - text: "(\uC2DC\uACC4\uD0D1\uC758 \uBB38\uC774 \uC5F4\uB9AC\uB294 \uC18C\uB9AC\uAC00 \uB09C\uB2E4.)"
+    clip: {fileID: 8300000, guid: 99ab24602654163a7b2576d076365c56, type: 3}
+  - text: "(\uC5C4\uB9C8\uC5D0\uAC8C \uC804\uD654\uB97C \uAC74\uB2E4.)"
+    clip: {fileID: 8300000, guid: 6beda4c0d6ba05e708d34712bf913bf3, type: 3}
   - text: "(\uC704\uCE35\uC5D0\uC11C \uB610\uAC01\uB610\uAC01 \uBC1C\uC18C\uB9AC\uAC00 \uB4E4\uB9B0\uB2E4.)"
     clip: {fileID: 8300000, guid: bea4701fb30431e2b914f33acc0556c6, type: 3}
+  - text: "(\uC790\uC815\uC744 \uC54C\uB9AC\uB294 \uC885\uC18C\uB9AC\uAC00 \uC6B8\uB824 \uD37C\uC9C4\uB2E4.)"
+    clip: {fileID: 8300000, guid: b613ffce06f2cb22b996f5bcfab9f67f, type: 3}
   - text: "\u2026\uB204\uAC00 \uC788\uB294 \uAC78\uAE4C? \uC11C\uC7AC \uBB38\uC774 \uC5F4\uB838\uB2E4."
     clip: {fileID: 8300000, guid: 9bf1ef7a5e188531c8d263a46b7f39c0, type: 3}
   - text: "\uAC00\uBC29\uC5D0\uC11C \uBD84\uCE68\uC744 \uACE8\uB77C \uBCF4\uC790."
     clip: {fileID: 8300000, guid: bd47495084936f1f9b0bf931e8b4b532, type: 3}
+  - text: "\uAC00\uBC29\uC5D0\uC11C \uD06C\uB7AD\uD06C\uB97C \uACE8\uB77C \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 3132994d98e8f27138c8e5bef28d4bdd, type: 3}
+  - text: "\uAC70\uC6B8 \uD2C8\uC5D0 \uC5B4\uB9B0\uC544\uC774\uAC00 \uADF8\uB9B0 \uADF8\uB9BC \uC870\uAC01\uC774 \uB07C\uC6CC\uC838 \uC788\uC5C8\uB2E4. \uC561\uC790\uC5D0 \uB9DE\uB294 \uC790\uB9AC\uAC00 \uC788\uC744\uAE4C?"
+    clip: {fileID: 8300000, guid: 2e788ad1a1e5d7424a86d4288b72135b, type: 3}
   - text: "\uAD18\uC885\uC2DC\uACC4\uAC00 11\uC2DC 59\uBD84\uC5D0 \uBA48\uCDB0 \uC788\uB2E4. \uBA3C\uC800 \uC0B4\uD3B4\uBCF4\uC790."
     clip: {fileID: 8300000, guid: 81a58dfe2d9a1bcad8680eaba90e0fe1, type: 3}
   - text: "\uAD18\uC885\uC2DC\uACC4\uC5D0 \uAE34 \uBC14\uB298\uC774 \uC5C6\uB2E4. \uD604\uAD00 \uADFC\uCC98\uB97C \uB458\uB7EC\uBCF4\uC790."
     clip: {fileID: 8300000, guid: c031e330b72a8198687d52509209f214, type: 3}
+  - text: "\uADF8\uB9BC\uC774 \uC644\uC131\uB410\uB2E4. \uD560\uC544\uBC84\uC9C0\uC640 \uC5B4\uB9B0 \uC5C4\uB9C8\uAC00 \uC190\uC744 \uC7A1\uACE0 \uC2DC\uACC4\uD0D1 \uC55E\uC5D0 \uC11C \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: 1dde02f9a9d7cb1f081e6b03f0e7ef1d, type: 3}
+  - text: "\uAE30\uB984 \uB0C4\uC0C8\uAC00 \uB09C\uB2E4. \uD560\uC544\uBC84\uC9C0\uB294 \uC5EC\uAE30\uC11C \uBB34\uC5C7\uC744 \uB9CC\uB4E4\uACE0 \uC788\uC5C8\uC744\uAE4C?"
+    clip: {fileID: 8300000, guid: 45673ef33b03c60bd99ab7fff509dc94, type: 3}
   - text: "\uAE38\uACE0 \uAC00\uB290\uB2E4\uB780 \uC2DC\uACD7\uBC14\uB298. \uC5B4\uB518\uAC00\uC5D0\uC11C \uBE60\uC9C4 \uAC83 \uAC19\uB2E4."
     clip: {fileID: 8300000, guid: 90908e68d82c6a43386e8855aa44b5c4, type: 3}
+  - text: "\uAE38\uC774\uAC00 \uB2E4\uB978 \uD48D\uACBD \uB124 \uAC1C\uC5D0 \uBB38\uC591\uC774 \uC0C8\uACA8\uC838 \uC788\uB2E4. \uC0C8\uC758 \uB178\uB798\uC640 \uAC19\uC740 \uBB38\uC591\uC774\uB2E4."
+    clip: {fileID: 8300000, guid: 4ee18bd6842508cb485339e912109fbb, type: 3}
+  - text: "\uB098\uBB34 \uC0C1\uC790 \uC704\uC5D0\uC11C \uADF8\uB9BC \uC870\uAC01\uC744 \uCC3E\uC558\uB2E4. \uC2DC\uACC4\uD0D1\uC774 \uADF8\uB824\uC9C4 \uC870\uAC01\uC774\uB2E4."
+    clip: {fileID: 8300000, guid: d3cd425f40f7c9bf69054f891e8ce69b, type: 3}
+  - text: "\uB108\uBB34 \uCEE4\uC11C \uC606 \uD1B1\uB2C8\uC5D0 \uAC78\uB9B0\uB2E4."
+    clip: {fileID: 8300000, guid: 4876b161d1567b8aa985d8fa304be0cd, type: 3}
+  - text: "\uB124\uBAA8\uB09C \uCD95\uC774 \uB4DC\uB7EC\uB0AC\uB2E4. \uC190\uC7A1\uC774\uB97C \uAF42\uC544 \uB3CC\uB9B4 \uC218 \uC788\uC744 \uAC83 \uAC19\uB2E4."
+    clip: {fileID: 8300000, guid: 5ce287a61d8140277a48c484f846aa78, type: 3}
+  - text: "\uB18B\uC1E0 \uD14C\uB97C \uB450\uB978 \uB465\uADFC \uB80C\uC988. \uB2EC\uBE5B\uC744 \uBAA8\uC744 \uC218 \uC788\uC744 \uAC83 \uAC19\uB2E4."
+    clip: {fileID: 8300000, guid: cc34ade6cd232d8c699bc3a7437ffee3, type: 3}
   - text: "\uB208\uAF43, \uBC9A\uAF43, \uB2E8\uD48D, \uD574\uBC14\uB77C\uAE30 \uC21C\uC11C\uB85C \uB2F9\uAE30\uBA74 \uB41C\uB2E4."
     clip: {fileID: 8300000, guid: abef1c4c225ccab6dbfd1054f5ecd69b, type: 3}
+  - text: "\uB208\uAF43, \uBC9A\uAF43, \uB2E8\uD48D, \uD574\uBC14\uB77C\uAE30\u2026 \uCC45\uC7A5\uC5D0\uC11C \uBCF8 \uBB38\uC591\uC774\uB2E4."
+    clip: {fileID: 8300000, guid: 9bc7f0c297b2f9e71b1fad2597960868, type: 3}
+  - text: "\uB2E4\uB140\uC654\uC2B5\uB2C8\uB2E4, \uC544\uBE60."
+    clip: {fileID: 8300000, guid: 4a72d31d91a1e765e9e3ca3d3be42e65, type: 3}
+  - text: "\uB2EC, \uBCC4, \uBB3C\uBC29\uC6B8, \uC78E, \uB2EC \uC21C\uC11C\uB85C \uC6B8\uB9AC\uBA74 \uB41C\uB2E4."
+    clip: {fileID: 8300000, guid: 60717928a519a8bd4b771e44bce76f50, type: 3}
+  - text: "\uB2EC\uBE5B\uC5D0 \uBE44\uCE5C \uBB38\uC591\uC758 \uC21C\uC11C\uB97C \uC5B4\uB514\uC120\uAC00 \uBCF8 \uC801\uC774 \uC788\uB2E4. \uD560\uC544\uBC84\uC9C0\uC758 \uC77C\uAE30\uB97C \uB2E4\uC2DC \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 4914bec637d179a61bea240ac4cb40e6, type: 3}
+  - text: "\uB2EC\uBE5B\uC774 \uB80C\uC988\uB97C \uC9C0\uB098 \uCEE4\uB2E4\uB780 \uBB38\uC790\uD310\uC73C\uB85C \uBED7\uC5B4 \uB098\uAC04\uB2E4. \uBB38\uC790\uD310\uC5D0 \uBB38\uC591\uC774 \uB5A0\uC62C\uB790\uB2E4!"
+    clip: {fileID: 8300000, guid: 48f4829469bba6b5a9be75cd918fb7ef, type: 3}
   - text: "\uB35C\uCEF9! \uCC45\uC7A5 \uC544\uB798\uC758 \uBE44\uBC00 \uCE78\uC774 \uC5F4\uB838\uB2E4."
     clip: {fileID: 8300000, guid: 6233b711c4328e965852591fad52db8c, type: 3}
+  - text: "\uB4F1\uBD88\uC774 \uD558\uB098\uC529 \uCF1C\uC9C4\uB2E4. \uC800\uD0DD\uC774 \uC7A0\uC5D0\uC11C \uAE68\uC5B4\uB09C\uB2E4."
+    clip: {fileID: 8300000, guid: ba153e4aa5a00f2828da47b761a80284, type: 3}
+  - text: "\uB531 \uB9DE\uBB3C\uB838\uB2E4. \uB2E4\uC74C \uCD95\uB3C4 \uCC44\uC6CC \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 5d516084153a06301b9265b7b765b341, type: 3}
+  - text: "\uB610\uAC01\uB610\uAC01 \uAC77\uB294 \uD0DC\uC5FD \uC778\uD615\uC774\uB2E4. \uBC24\uB9C8\uB2E4 \uB4E4\uB9AC\uB358 \uBC1C\uC18C\uB9AC\uB294 \uB108\uC600\uAD6C\uB098."
+    clip: {fileID: 8300000, guid: e4950b6a53f82cff089c1b77a89aec81, type: 3}
+  - text: "\uB808\uBC84\uAC00 \uAC78\uB824 \uC6C0\uC9C1\uC774\uC9C0 \uC54A\uB294\uB2E4. \uC21C\uC11C\uAC00 \uB2E4\uB978 \uAC83 \uAC19\uB2E4."
+    clip: {fileID: 8300000, guid: 6c367eb7712c5280c8aaf2485b7ea54e, type: 3}
+  - text: "\uB80C\uC988\uB97C \uBC1B\uCE68\uB300\uC5D0 \uB193\uACE0, \uACA8\uC6B8, \uBD04, \uAC00\uC744, \uC5EC\uB984 \uC21C\uC11C\uB85C \uC22B\uC790\uB97C \uC77D\uC73C\uBA74 1, 4, 9, 7\uC774\uB2E4."
+    clip: {fileID: 8300000, guid: 42bce0719dc7937648dcefcf06790d9c, type: 3}
+  - text: "\uB9D1\uC740 \uC18C\uB9AC\uAC00 \uC548\uB730\uC744 \uCC44\uC6B0\uC790 \uBD84\uC218\uAC00 \uC6C0\uC9C1\uC778\uB2E4!"
+    clip: {fileID: 8300000, guid: 9d4901426122d32a884886c3252e018e, type: 3}
+  - text: "\uBA48\uCDB0 \uC788\uB294 \uD0DC\uC5FD \uC0C8\uB2E4. \uD1B1\uB2C8\uBC14\uD034 \uD310\uC5D0\uC11C \uC774\uC5B4\uC9C4 \uCD95\uC774 \uC0C8\uB97C \uBC1B\uCE58\uACE0 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: 6a0a045dea9411443aaa5c0283a33876, type: 3}
+  - text: "\uBA48\uCDB0 \uC788\uB358 \uB9C8\uC9C0\uB9C9 1\uBD84\uC774 \uD758\uB800\uB2E4. \uC790\uC815\uC774\uB2E4."
+    clip: {fileID: 8300000, guid: ef3e617bb8094897aadb9147beb153a0, type: 3}
   - text: "\uBB38\uC591\uC774 \uADF8\uB824\uC9C4 \uCC45\uC774 \uB124 \uAD8C \uC788\uB2E4. \uB20C\uB7EC\uC11C \uB2F9\uAE38 \uC218 \uC788\uB2E4."
     clip: {fileID: 8300000, guid: 8edd79005fc6d4824bddca07e45be115, type: 3}
+  - text: "\uBB38\uC790\uD310\uC758 \uBB38\uC591\uC774 \uC22B\uC790\uB97C \uAC00\uB9AC\uD0A8\uB2E4. \uC5B4\uB5A4 \uC21C\uC11C\uB85C \uC77D\uC5B4\uC57C \uD560\uAE4C?"
+    clip: {fileID: 8300000, guid: 3ee2f6bbdfb1a56deb792a1ccd4b40bd, type: 3}
+  - text: "\uBB3C\uC774 \uB9D0\uB77C \uAC00\uB294 \uBD84\uC218\uB2E4. \uAC00\uC6B4\uB370 \uAF43\uBD09\uC624\uB9AC \uBAA8\uC591 \uB69C\uAED1\uC774 \uAF2D \uB2EB\uD600 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: d4c75f9db3c8af9239ca06f6d0991c03, type: 3}
+  - text: "\uBC1C\uC18C\uB9AC\uC758 \uC8FC\uC778\uC740 \uD0DC\uC5FD \uC778\uD615\uC774\uC5C8\uB2E4. \uC720\uB839\uC774 \uC544\uB2C8\uC5C8\uAD6C\uB098."
+    clip: {fileID: 8300000, guid: b3c8e309e59575baaa2f8f786c820102, type: 3}
+  - text: "\uBCA4\uCE58 \uC704\uC758 \uC816\uC740 \uC885\uC774\uB294 \uADF8\uB9BC \uC870\uAC01\uC774\uC5C8\uB2E4. \uBB3C\uAC10\uC774 \uBC88\uC9C0\uC9C0 \uC54A\uC544 \uB2E4\uD589\uC774\uB2E4."
+    clip: {fileID: 8300000, guid: c4c94a2477b52cfb8aa7aa5d1a89f99e, type: 3}
+  - text: "\uBCBD\uC5D0 \uBE48 \uCD95\uC774 \uB450 \uAC1C \uC788\uB294 \uD1B1\uB2C8\uBC14\uD034 \uD310\uC774 \uC788\uB2E4. \uC606\uC5D0 \uAC78\uB9B0 \uC124\uACC4\uB3C4\uB3C4 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 48cbbe1e2bf8cc710bf6bf75438e457c, type: 3}
+  - text: "\uBD84\uC218 \uC548\uC5D0 \uB2EC\uBE5B\uCC98\uB7FC \uB9D1\uC740 \uB80C\uC988\uAC00 \uC228\uC5B4 \uC788\uC5C8\uB2E4."
+    clip: {fileID: 8300000, guid: 34e20cad39bac94749bfe631615292e0, type: 3}
+  - text: "\uBD84\uC218\uAC00 \uC5F4\uB838\uB2E4. \uC548\uC5D0\uC11C \uBB34\uC5B8\uAC00 \uBC18\uC9DD\uC778\uB2E4."
+    clip: {fileID: 8300000, guid: 9f7b5d855154b7a8d8549ff32a874547, type: 3}
+  - text: "\uBD84\uC218\uC5D0\uC11C \uCC3E\uC740 \uAC83\uACFC, \uC2DC\uACC4\uD0D1 \uCC3D\uAC00\uC758 \uBE48 \uBC1B\uCE68\uB300\uAC00 \uB208\uC5D0 \uB748\uB2E4."
+    clip: {fileID: 8300000, guid: 7463f87cb2b5a5bb595043b9f234b80d, type: 3}
   - text: "\uBD84\uCE68\uC774 \uB531 \uB9DE\uB294\uB2E4. \uAE34 \uBC14\uB298\uC744 \uB04C\uAC70\uB098 \uC544\uB798 \uBC84\uD2BC\uC744 \uB20C\uB7EC \uC2DC\uAC01\uC744 \uB9DE\uCDB0 \uBCF4\uC790."
     clip: {fileID: 8300000, guid: a4227cb5e77d74c87b5d2e77ab2bf54e, type: 3}
   - text: "\uBE44\uBC00 \uCE78\uC5D0\uC11C \uBB34\uAC70\uC6B4 \uC190\uC7A1\uC774\uB97C \uCC3E\uC558\uB2E4."
     clip: {fileID: 8300000, guid: 96cad3a8905ad8885a4f12a9fdd89cc0, type: 3}
   - text: "\uBE44\uBC00 \uCE78\uC5D0\uC11C \uC5F4\uC1E0\uB97C \uCC3E\uC558\uB2E4."
     clip: {fileID: 8300000, guid: 7967c2f55e1952778888efa4b3a6c1da, type: 3}
+  - text: "\uBE48 \uC561\uC790\uB2E4. \uC544\uB798\uC5D0 '\uC11C\uC544, \uC77C\uACF1 \uC0B4'\uC774\uB77C\uACE0 \uC801\uD600 \uC788\uB2E4. \uADF8\uB9BC\uC740 \uC5B4\uB514\uB85C \uAC14\uC744\uAE4C?"
+    clip: {fileID: 8300000, guid: 22f3fbf8144db02229790f4ad794fb1b, type: 3}
+  - text: "\uBE48 \uCD95\uC774 \uB450 \uAC1C \uC788\uB2E4. \uC544\uB798 \uD1B1\uB2C8\uBC14\uD034\uB97C \uACE8\uB77C \uC67C\uCABD\uBD80\uD130 \uB07C\uC6CC \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 77a680e6e97e2e70a9251cc36dcf9d6b, type: 3}
+  - text: "\uBE57\uC18C\uB9AC\uAC00 \uBA4E\uC5C8\uB2E4. \uC548\uB730 \uBB38\uC774 \uC5F4\uB838\uB2E4."
+    clip: {fileID: 8300000, guid: c2d3a1ff7fd2d32d3a52aad769533eeb, type: 3}
+  - text: "\uC0C8\uAC00 \uACE0\uAC1C\uB97C \uAC38\uC6C3\uD55C\uB2E4. \uC0C8\uB97C \uB20C\uB7EC \uB178\uB798\uB97C \uB2E4\uC2DC \uB4E4\uC5B4 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: c082abbe4524ea02dbd575847960d4a5, type: 3}
+  - text: "\uC0C8\uAC00 \uB2E4\uC12F \uBC88 \uB178\uB798\uD55C\uB2E4. \uC6B8 \uB54C\uB9C8\uB2E4 \uB0A0\uAC1C \uC704\uC5D0 \uBB38\uC591\uC774 \uBE5B\uB09C\uB2E4."
+    clip: {fileID: 8300000, guid: 1d9e279a5f65664cea5ec57a9caf9efd, type: 3}
+  - text: "\uC0C8\uC758 \uD1B1\uB2C8\uB294 \uD0DC\uC5FD\uC758 \uD1B1\uB2C8\uBCF4\uB2E4 \uC138 \uBC30 \uB9CE\uC544\uC57C \uD55C\uB2E4. \uD1B1\uB2C8\uAC00 \uC11C\uB85C \uB9DE\uBB3C\uB9AC\uB294\uC9C0\uB3C4 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 6ac3fc8f90238cc21b1f660211f04ca3, type: 3}
   - text: "\uC11C\uC7AC \uBB38\uC774\uB2E4. \uC190\uC7A1\uC774\uAC00 \uC5C6\uACE0, \uC548\uC5D0\uC11C \uD1B1\uB2C8\uBC14\uD034 \uC18C\uB9AC\uAC00 \uB09C\uB2E4. \uC2DC\uACC4\uC640 \uC774\uC5B4\uC838 \uC788\uB294 \uAC83 \uAC19\uB2E4."
     clip: {fileID: 8300000, guid: 6c175d33751bb0215bf876ca39e5a053, type: 3}
+  - text: "\uC11C\uC7AC \uC548\uCABD, \uCC45\uC7A5 \uC67C\uCABD\uC758 \uBB38\uC744 \uC0B4\uD3B4\uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 8a36fab9459b16b80a9740dbadd1244c, type: 3}
+  - text: "\uC11C\uC7AC\uC758 \uBE44\uBC00 \uCE78\uC5D0\uC11C \uCC3E\uC740 \uD06C\uB7AD\uD06C\uB97C \uAF42\uC544 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 59236e8a4ec45940f933d0e092ecb234, type: 3}
+  - text: "\uC22B\uC790 \uBC14\uD034 \uB124 \uAC1C\uAC00 \uB2EC\uB9B0 \uC790\uBB3C\uC1E0\uB2E4. \uBB34\uC5C7\uC744 \uB73B\uD558\uB294 \uC22B\uC790\uC778\uC9C0 \uC544\uC9C1 \uC54C \uC218 \uC5C6\uB2E4."
+    clip: {fileID: 8300000, guid: a9fbd806d3de36239b2ed20c59d3662f, type: 3}
+  - text: "\uC2DC\uACC4 \uC7A5\uCE58\uB97C \uB36E\uC740 \uB098\uBB34\uD310\uC774\uB2E4. \uC606\uC758 \uC22B\uC790 \uC790\uBB3C\uC1E0\uC640 \uC774\uC5B4\uC838 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: 9618ed91c54fd5f1ea9819ac4766dc43, type: 3}
   - text: "\uC2DC\uACC4\uAC00 \uBA48\uCDB0 \uC788\uB2E4. \uAE34 \uBC14\uB298\uC774 \uBE60\uC838 \uC788\uB2E4."
     clip: {fileID: 8300000, guid: 3eb294c4ebfd581f887ea3eb9b7c2761, type: 3}
   - text: "\uC2DC\uACC4\uB97C 3\uC2DC 40\uBD84\uC5D0 \uB9DE\uCD94\uBA74 \uB41C\uB2E4."
     clip: {fileID: 8300000, guid: 1186e3eedb87903fe9b371292e39b159, type: 3}
+  - text: "\uC2DC\uACC4\uD0D1\uC73C\uB85C \uAC00\uB294 \uBB38\uC774\uB2E4. \uAC00\uC6B4\uB370\uC5D0 \uC74C\uD45C\uC640 \uB124 \uAC00\uC9C0 \uBB38\uC591\uC774 \uC0C8\uACA8\uC838 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: 6bd717bce9ab8d993b178cd133f87db0, type: 3}
   - text: "\uC4F8 \uACF3\uC744 \uBA3C\uC800 \uAC00\uAE4C\uC774\uC11C \uC0B4\uD3B4\uBCF4\uC790."
     clip: {fileID: 8300000, guid: bc630fb615370be8ebe35ab10afe24b5, type: 3}
+  - text: "\uC548\uB730\uB85C \uB098\uAC00\uB294 \uBB38\uC774\uB2E4. \uBB38\uD2C0\uC758 \uC1E0\uC904\uC774 \uD1B1\uB2C8\uBC14\uD034 \uD310\uC73C\uB85C \uC774\uC5B4\uC838 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: ba72b2449db17a555aade851a869974b, type: 3}
+  - text: "\uC548\uB730\uC5D0 \uAE38\uC774\uAC00 \uB2E4\uB978 \uD48D\uACBD \uB124 \uAC1C\uAC00 \uAC78\uB824 \uC788\uB2E4. \uBB38\uC591\uC744 \uC798 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: ea36bc18f6dc8c1d6bd2ae421e0dca3f, type: 3}
+  - text: "\uC548\uB77D\uC758\uC790 \uC704\uC5D0\uC11C \uC5B4\uB9B0\uC544\uC774\uAC00 \uADF8\uB9B0 \uADF8\uB9BC \uC870\uAC01\uC744 \uCC3E\uC558\uB2E4."
+    clip: {fileID: 8300000, guid: 26e26d17f310a4e9ca853899a5741fa5, type: 3}
   - text: "\uC5C4\uB9C8 \uBD80\uD0C1\uC73C\uB85C \uD560\uC544\uBC84\uC9C0\uC758 \uC720\uD488\uC744 \uCC59\uAE30\uB7EC \uC654\uB294\uB370\u2026 \uBB38\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uB294\uB2E4."
     clip: {fileID: 8300000, guid: 1b04cea1cb916284a9e3511326f1ae96, type: 3}
+  - text: "\uC5C4\uB9C8, \uD560\uC544\uBC84\uC9C0\uAC00 \uB0A8\uAE34 \uADF8\uB9BC\uC774 \uC788\uC5B4. \uC5C4\uB9C8\uAC00 \uC77C\uACF1 \uC0B4 \uB54C \uADF8\uB9B0 \uAC70\uC57C."
+    clip: {fileID: 8300000, guid: 23fdb0b47809b5716ba34494aba8d5ef, type: 3}
+  - text: "\uC5C4\uB9C8\u2026 \uD560\uC544\uBC84\uC9C0, \uAE30\uB2E4\uB9AC\uACE0 \uACC4\uC168\uC5B4."
+    clip: {fileID: 8300000, guid: 0400c3a0449c1675faadc2ee28e646c4, type: 3}
   - text: "\uC5EC\uAE30\uC11C\uB294 \uB2FF\uC9C0 \uC54A\uB294\uB2E4."
     clip: {fileID: 8300000, guid: 291dfc58a1483b5cdaef74b20b7c9b2d, type: 3}
   - text: "\uC5EC\uAE30\uC5D0\uB294 \uB9DE\uC9C0 \uC54A\uB294\uB2E4."
     clip: {fileID: 8300000, guid: 5b249cda25fd702e08efd827488c4151, type: 3}
+  - text: "\uC5F4\uB9B0 \uB36E\uAC1C \uC548\uC5D0 \uB124\uBAA8\uB09C \uCD95\uC774 \uC788\uB2E4. \uBB34\uC5C7\uC744 \uAF42\uC744 \uC218 \uC788\uC744\uAE4C?"
+    clip: {fileID: 8300000, guid: 0b4e0f6fee28054fb99369a25267aa66, type: 3}
+  - text: "\uC5F4\uC1E0\uAC00 \uBD80\uB4DC\uB7FD\uAC8C \uB3CC\uC544\uAC04\uB2E4. \uACF5\uBC29 \uBB38\uC774 \uC5F4\uB838\uB2E4."
+    clip: {fileID: 8300000, guid: 55b51cb836d3013da9c92701d4c9bea4, type: 3}
+  - text: "\uC5F4\uC1E0\uC5D0 '\uACF5\uBC29'\uC774\uB77C\uACE0 \uC0C8\uACA8\uC838 \uC788\uB2E4. \uC11C\uC7AC\uC5D0 \uBB38\uC774 \uD558\uB098 \uB354 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: 4ddf01d3e7a59fa70988f53ed09ea773, type: 3}
   - text: "\uC5F4\uC1E0\uC5D0 '\uACF5\uBC29'\uC774\uB77C\uACE0 \uC0C8\uACA8\uC838 \uC788\uB2E4. \uD560\uC544\uBC84\uC9C0\uAC00 \uC2DC\uACC4\uB97C \uB9CC\uB4E4\uB358 \uACF3\uC774\uB2E4."
     clip: {fileID: 8300000, guid: f621a070847615ca7a92b62ccb2107a3, type: 3}
+  - text: "\uC67C\uCABD \uCD95\uC5D0 \uC791\uC740 \uD1B1\uB2C8, \uC624\uB978\uCABD \uCD95\uC5D0 \uD070 \uD1B1\uB2C8\uB97C \uB07C\uC6B0\uBA74 \uB41C\uB2E4."
+    clip: {fileID: 8300000, guid: 4f9f09c347260c7d58c44ce2e623b234, type: 3}
   - text: "\uC6B0\uC0B0 \uC0AC\uC774\uC5D0 \uAE34 \uC2DC\uACD7\uBC14\uB298\uC774 \uAF42\uD600 \uC788\uC5C8\uB2E4."
     clip: {fileID: 8300000, guid: 7a0e1631a55b6cccdab0fa5ae2f50652, type: 3}
   - text: "\uC6B0\uC0B0\uAF42\uC774\uC758 \uBD84\uCE68\uC744 \uB07C\uC6B0\uACE0, \uBCBD\uC5D0 \uAC78\uB9B0 \uAC00\uC871\uC0AC\uC9C4 \uC18D \uC2DC\uACC4\uC640 \uBE44\uAD50\uD574 \uBCF4\uC790."
     clip: {fileID: 8300000, guid: 7f6eebd6f27a2fa478d9b41d020941b6, type: 3}
+  - text: "\uC774 \uCEE4\uB2E4\uB780 \uC2DC\uACC4\uB3C4 11\uC2DC 59\uBD84\uC5D0 \uBA48\uCDB0 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: a403affd5bf197768a33be86960b6250, type: 3}
   - text: "\uC77C\uAE30\uC5D0 \uC801\uD78C \uACC4\uC808\uC758 \uC21C\uC11C\uB300\uB85C \uCC45\uC744 \uB2F9\uACA8 \uBCF4\uC790."
     clip: {fileID: 8300000, guid: 43fd1092a5d1bc078b13b6462cef3f87, type: 3}
+  - text: "\uC791\uC5C5 \uC758\uC790 \uC704\uC5D0 \uADF8\uB9BC \uC870\uAC01\uC774 \uB193\uC5EC \uC788\uC5C8\uB2E4. \uD560\uC544\uBC84\uC9C0\uAC00 \uC77C\uD558\uBA70 \uBC14\uB77C\uBCF4\uC558\uC744\uAE4C?"
+    clip: {fileID: 8300000, guid: 7e8a05b0f8a9b74ab9f88359d60cda5a, type: 3}
+  - text: "\uC800\uD0DD\uC774 \uAE68\uC5B4\uB0AC\uB2E4. \uCC98\uC74C \uB4E4\uC5B4\uC628 \uACF3\uC73C\uB85C \uB3CC\uC544\uAC00 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 38130382ea2fc53bea1af41f1913a250, type: 3}
+  - text: "\uC870\uAC01\uB09C \uADF8\uB9BC\uC774 \uC870\uAE08\uC529 \uB9DE\uCDB0\uC9C0\uACE0 \uC788\uB2E4. \uBC29\uB9C8\uB2E4 \uD55C \uC870\uAC01\uC529 \uC788\uB294 \uAC83 \uAC19\uB2E4."
+    clip: {fileID: 8300000, guid: e545d0ee936c9c300b9f44b07c6b254a, type: 3}
   - text: "\uC870\uAE08 \uB354 \uAC00\uAE4C\uC774 \uAC00 \uBCF4\uC790."
     clip: {fileID: 8300000, guid: 0bf187882925c0036845ceb1ad051225, type: 3}
   - text: "\uC9C0\uAE08\uC740 \uC790\uC720\uB86D\uAC8C \uB458\uB7EC\uBCF4\uC790."
     clip: {fileID: 8300000, guid: 5a3d4616d057409ab8d8fd072c910844, type: 3}
   - text: "\uCC30\uCE75! \uC2DC\uACC4 \uC548\uC5D0\uC11C \uBB34\uC5B8\uAC00 \uD480\uB9AC\uB294 \uC18C\uB9AC\uAC00 \uB0AC\uB2E4."
     clip: {fileID: 8300000, guid: 4998a61a9c320004b9b6b7ef32650bd9, type: 3}
+  - text: "\uCC30\uCE75! \uC2DC\uACC4 \uC7A5\uCE58\uC758 \uB36E\uAC1C\uAC00 \uC2A4\uB974\uB975 \uB0B4\uB824\uAC14\uB2E4."
+    clip: {fileID: 8300000, guid: b804f047c703b1d25a8486285e76fcca, type: 3}
+  - text: "\uCC3D\uAC00\uC5D0 \uBE48 \uBC1B\uCE68\uB300\uAC00 \uC788\uB2E4. \uB2EC\uBE5B\uC774 \uBC14\uB85C \uC774 \uC790\uB9AC\uB85C \uC3DF\uC544\uC9C4\uB2E4. \uB465\uADFC \uAC83\uC744 \uC62C\uB824\uB193\uB294 \uD648\uC774 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: ea58c400251bf4a0a867ceebde76022f, type: 3}
   - text: "\uCC45\uB4E4\uC774 \uC2A4\uB974\uB975 \uC81C\uC790\uB9AC\uB85C \uB3CC\uC544\uAC14\uB2E4. \uC21C\uC11C\uAC00 \uB2E4\uB978 \uAC83 \uAC19\uB2E4."
     clip: {fileID: 8300000, guid: d6ccee1bafb09ccb3948dae89454ed2c, type: 3}
   - text: "\uCC45\uC7A5\uC5D0 \uBB38\uC591\uC774 \uC788\uB294 \uCC45\uC774 \uB124 \uAD8C \uC788\uB2E4. \uCC45\uC0C1 \uC704\uB3C4 \uC0B4\uD3B4\uBCF4\uC790."
     clip: {fileID: 8300000, guid: 1c928b19aa8294ac3a54b447364b84a3, type: 3}
   - text: "\uCEE4\uB2E4\uB780 \uC7A5\uCE58\uB97C \uB3CC\uB9AC\uB294 \uC190\uC7A1\uC774. \uC798 \uBCF4\uAD00\uD574 \uB450\uC790."
     clip: {fileID: 8300000, guid: df7e81931e9ed80ceb466ad1b01d81a3, type: 3}
+  - text: "\uD06C\uB7AD\uD06C\uAC00 \uAF2D \uB9DE\uB294\uB2E4. \uCC9C\uCC9C\uD788 \uB3CC\uB824 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 1e6eaa1da11eff46fbce035c9475b2ea, type: 3}
+  - text: "\uD06C\uB7AD\uD06C\uB97C \uAF42\uACE0 \uC2DC\uACC4 \uBC29\uD5A5\uC73C\uB85C \uB450 \uBC14\uD034 \uB3CC\uB9AC\uBA74 \uB41C\uB2E4."
+    clip: {fileID: 8300000, guid: 9f995b0407490cb08b7e4998f7b0278e, type: 3}
+  - text: "\uD0DC\uC5FD \uC0C8\uAC00 \uACE0\uAC1C\uB97C \uAC38\uC6C3\uD558\uBA70 \uAD18\uC885\uC2DC\uACC4\uB97C \uBC14\uB77C\uBCF8\uB2E4."
+    clip: {fileID: 8300000, guid: 7b9a9702f8b5ccd6fb0af614b52cab07, type: 3}
+  - text: "\uD0DC\uC5FD \uC0C8\uAC00 \uB178\uB798\uD560 \uB54C \uBE5B\uB098\uB294 \uBB38\uC591\uC758 \uC21C\uC11C\uB300\uB85C \uD48D\uACBD\uC744 \uC6B8\uB824 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: 5a9e77878cd77e13081dd9a5c3661b7c, type: 3}
+  - text: "\uD0DC\uC5FD \uC0C8\uAC00 \uBC14\uB78C\uC5D0 \uD754\uB4E4\uB9AC\uB294 \uD48D\uACBD \uCABD\uC73C\uB85C \uB0A0\uAC1C\uB97C \uAE4C\uB531\uC778\uB2E4."
+    clip: {fileID: 8300000, guid: 1af82ed4c9b8b771ea752d539e9f332b, type: 3}
+  - text: "\uD0DC\uC5FD \uC0C8\uAC00 \uBCBD\uC758 \uC124\uACC4\uB3C4\uC640 \uD1B1\uB2C8\uBC14\uD034 \uD310\uC744 \uBC88\uAC08\uC544 \uBC14\uB77C\uBCF8\uB2E4."
+    clip: {fileID: 8300000, guid: 11ede8a833569cef597c057230bc82d2, type: 3}
+  - text: "\uD0DC\uC5FD \uC0C8\uAC00 \uCC3D\uAC00\uC758 \uBE48 \uBC1B\uCE68\uB300\uB97C \uB0B4\uB824\uB2E4\uBCF8\uB2E4."
+    clip: {fileID: 8300000, guid: 857d49a9cce79145b9c0ad7dd2a41c70, type: 3}
+  - text: "\uD0DC\uC5FD \uC0C8\uAC00 \uCC45\uC0C1 \uCABD\uC73C\uB85C \uACE0\uAC1C\uB97C \uB3CC\uB9B0\uB2E4. \uD560\uC544\uBC84\uC9C0\uC758 \uC77C\uAE30\uAC00 \uD3BC\uCCD0\uC838 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: 2fde526954b1791eb99721c3bbe6cfdc, type: 3}
+  - text: "\uD0DC\uC5FD \uC0C8\uC758 \uC124\uACC4\uB3C4\uB2E4. \uD0DC\uC5FD\uC774 \uC138 \uBC88 \uB3CC\uBA74 \uC0C8\uB294 \uD55C \uBC88 \uC6B4\uB2E4\uACE0 \uC801\uD600 \uC788\uB2E4."
+    clip: {fileID: 8300000, guid: ce0ac6e060e3e56b39a7fe2ea3c50165, type: 3}
+  - text: "\uD1B1\uB2C8\uAC00 \uC11C\uB85C \uB2FF\uC9C0 \uC54A\uC544 \uB3CC\uC9C0 \uC54A\uB294\uB2E4."
+    clip: {fileID: 8300000, guid: 9dd34e4012a488b0f83c905222d185d5, type: 3}
+  - text: "\uD1B1\uB2C8\uBC14\uD034\uAC00 \uB3CC\uAE30 \uC2DC\uC791\uD588\uB2E4. \uD0DC\uC5FD \uC0C8\uAC00 \uB208\uC744 \uB5B4\uB2E4!"
+    clip: {fileID: 8300000, guid: e94af3ca53af2a8fe947e647bb56c902, type: 3}
+  - text: "\uD48D\uACBD \uC704\uC758 \uD0DC\uC5FD \uC0C8\uAC00 \uB2E4\uC2DC \uB178\uB798\uD55C\uB2E4. \uBE5B\uB098\uB294 \uBB38\uC591\uC758 \uC21C\uC11C\uB97C \uC798 \uBCF4\uC790."
+    clip: {fileID: 8300000, guid: fa3543b24ab13e3549400f20f420599c, type: 3}
+  - text: "\uD560\uC544\uBC84\uC9C0\uAC00 \uC5C4\uB9C8\uC5D0\uAC8C \uB0A8\uAE34 \uD3B8\uC9C0\uB2E4."
+    clip: {fileID: 8300000, guid: a9373db323583a4a9affe13a509538ea, type: 3}
+  - text: "\uD560\uC544\uBC84\uC9C0\uB294 30\uB144 \uB3D9\uC548 \uC5C4\uB9C8\uB97C \uAE30\uB2E4\uB838\uB358 \uAC70\uB2E4."
+    clip: {fileID: 8300000, guid: ae9e36d9ae9cc72928dee2ea64a40280, type: 3}
   - text: "\uD560\uC544\uBC84\uC9C0\uC640 \uC5B4\uB9B0 \uC5C4\uB9C8\uB2E4. \uB4A4\uC5D0 \uC800 \uAD18\uC885\uC2DC\uACC4\uAC00 \uBCF4\uC778\uB2E4. \uC2DC\uACD7\uBC14\uB298\uC774 \uBA48\uCD94\uAE30 \uC804\uC758 \uC2DC\uAC01\uC744 \uAC00\uB9AC\uD0A4\uACE0 \uC788\uB2E4."
     clip: {fileID: 8300000, guid: 82a436866823c392987aa3c03e9e4231, type: 3}
   - text: "\uD560\uC544\uBC84\uC9C0\uC758 \uC77C\uAE30\uB2E4. \uC5C4\uB9C8 \uC774\uC57C\uAE30\uAC00 \uC801\uD600 \uC788\uB2E4."
     clip: {fileID: 8300000, guid: 6e3c292734d9a1f7aaf5ba436107363e, type: 3}
   - text: "\uD604\uAD00\uBB38\uC774 \uAD73\uAC8C \uC7A0\uACBC\uB2E4. \uB2E4\uB978 \uAE38\uC744 \uCC3E\uC544\uC57C \uD55C\uB2E4."
     clip: {fileID: 8300000, guid: 37d4a72bd3a2d3efb9d4985db112a18e, type: 3}
+  - text: "\uD604\uAD00\uBB38\uC774 \uC5F4\uB838\uB2E4. \uC544\uC9C1 \uCC3E\uC9C0 \uBABB\uD55C \uADF8\uB9BC \uC870\uAC01\uC774 \uC788\uB2E4\uBA74 \uC9C0\uAE08 \uB458\uB7EC\uBD10\uB3C4 \uC88B\uB2E4."
+    clip: {fileID: 8300000, guid: 3b30850bf46b177d885172a133657dd3, type: 3}
+  - text: "\uD604\uAD00\uBB38\uC774 \uC5F4\uB9AC\uB294 \uC18C\uB9AC\uAC00 \uB0AC\uB2E4. \uC774\uC81C \uC9D1\uC5D0 \uAC00\uC790."
+    clip: {fileID: 8300000, guid: fe16ac2aa1d36a65b8a7b469867dc614, type: 3}
+  - text: "\uD604\uAD00\uD640\uC758 \uC5F4\uB9B0 \uBB38\uC73C\uB85C \uB098\uAC00\uBA74 \uB41C\uB2E4."
+    clip: {fileID: 8300000, guid: 987f5fbe006a9102a8ae1d78827b00aa, type: 3}

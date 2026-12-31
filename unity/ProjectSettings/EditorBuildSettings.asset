@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Shared/Home/Home.unity
+    guid: e025a6bc3ece0ac058d816d0171bd048
+  - enabled: 1
     path: Assets/_Project/Maps/Mansion/Mansion.unity
     guid: 87a5fe30be5c5ad579aadc3335bb8de3
   m_configObjects:

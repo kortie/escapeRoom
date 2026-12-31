@@ -14,8 +14,7 @@ namespace EscapeRoom.Editor
     /// <summary>자막으로 나올 수 있는 모든 글을 모아 음성과 짝짓는다. 음성은 tools/audio/make_voice.py가 만든다.</summary>
     public static class VoiceTools
     {
-        const string AudioFolder = MansionScene.Folder + "/Audio/Voice", BankPath = MansionScene.Folder + "/Mansion_Voices.asset";
-        const string ListPath = "../tools/audio/voice_lines.json";
+        const string ListFolder = "../tools/audio/lines";
 
         [Serializable] sealed class LineList { public List<LineFile> lines = new List<LineFile>(); }
         [Serializable] sealed class LineFile { public string file; public string text; }
@@ -34,6 +33,7 @@ namespace EscapeRoom.Editor
             found.AddRange(map.stories.SelectMany(s => s.lines));
             found.AddRange(map.puzzles.SelectMany(p => p.hints));
             found.AddRange(map.items.Select(i => i.description));
+            found.AddRange(map.endings.SelectMany(e => e.lines));
             foreach (Interactable target in UnityEngine.Object.FindObjectsByType<Interactable>(FindObjectsInactive.Include))
             {
                 SerializedProperty p = new SerializedObject(target).GetIterator();
@@ -43,19 +43,20 @@ namespace EscapeRoom.Editor
             return found.Where(t => !string.IsNullOrEmpty(t)).Distinct().OrderBy(t => t, StringComparer.Ordinal).ToList();
         }
 
-        public static VoiceBank Bind(MapDefinition map)
+        public static VoiceBank Bind(MapDefinition map, string folder, string prefix)
         {
-            var bank = AssetDatabase.LoadAssetAtPath<VoiceBank>(BankPath);
+            string bankPath = $"{folder}/{prefix}_Voices.asset", listPath = $"{ListFolder}/{prefix}.json";
+            var bank = AssetDatabase.LoadAssetAtPath<VoiceBank>(bankPath);
             if (!bank)
             {
                 bank = ScriptableObject.CreateInstance<VoiceBank>();
-                AssetDatabase.CreateAsset(bank, BankPath);
+                AssetDatabase.CreateAsset(bank, bankPath);
             }
             List<string> texts = Collect(map);
-            bank.lines = texts.Select(t => new VoiceBank.Line { text = t, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioFolder}/{FileName(t)}.ogg") }).ToList();
+            bank.lines = texts.Select(t => new VoiceBank.Line { text = t, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{folder}/Audio/Voice/{FileName(t)}.ogg") }).ToList();
             EditorUtility.SetDirty(bank);
             var list = new LineList { lines = texts.Select(t => new LineFile { file = FileName(t), text = t }).ToList() };
-            if (Directory.Exists(Path.GetDirectoryName(ListPath))) File.WriteAllText(ListPath, JsonUtility.ToJson(list, true) + "\n");
+            if (Directory.Exists(ListFolder)) File.WriteAllText(listPath, JsonUtility.ToJson(list, true) + "\n");
             int missing = bank.lines.Count(l => !l.clip);
             if (missing > 0) Debug.LogWarning($"음성이 없는 글 {missing}/{texts.Count}개. tools/audio/make_voice.py를 실행한 뒤 다시 만드세요.");
             return bank;

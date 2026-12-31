@@ -18,7 +18,9 @@ namespace EscapeRoom.Content
             }
 
             var possible = new HashSet<string>();
-            foreach (ItemEntry i in map.items)
+            var all = new List<ItemEntry>(map.items);
+            all.AddRange(map.collectibles);
+            foreach (ItemEntry i in all)
             {
                 Id("item", i.id);
                 possible.Add(FactId.ItemOwned(i.id));
@@ -49,6 +51,26 @@ namespace EscapeRoom.Content
             foreach (StoryEntry s in map.stories)
                 foreach (string f in s.requires)
                     if (!possible.Contains(f)) errors.Add($"이야기 {s.id}의 조건을 만들 수 없습니다: {f}");
+            void Known(string what, string fact)
+            {
+                if (!string.IsNullOrEmpty(fact) && !possible.Contains(fact)) errors.Add($"{what}의 조건을 만들 수 없습니다: {fact}");
+            }
+            foreach (EndingEntry e in map.endings)
+            {
+                Id("ending", e.id);
+                if (string.IsNullOrWhiteSpace(e.text)) errors.Add("결말 글 없음: " + e.id);
+                foreach (string f in e.requires) Known("결말 " + e.id, f);
+            }
+            if (map.endings.Count == 0 || map.endings[map.endings.Count - 1].requires.Length > 0) errors.Add("조건 없는 마지막 결말이 필요합니다.");
+            foreach (ZoneEntry z in map.zones) { Id("zone", z.id); Known("구역 " + z.id, z.requires); }
+            foreach (SoundEntry s in map.sounds)
+            {
+                if (!s.clip) errors.Add("소리 파일 없음: " + s.id + s.fact);
+                Known("소리", s.fact);
+            }
+            Known("주변 소리", map.calmFact);
+            Known("반복 소리", map.pulseFact);
+            Known("주제 선율", map.themeFact);
             if (string.IsNullOrEmpty(map.endFact) || !possible.Contains(map.endFact))
                 errors.Add("끝나는 조건을 만들 수 없습니다: " + map.endFact);
             return errors;

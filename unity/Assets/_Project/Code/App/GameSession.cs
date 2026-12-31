@@ -17,7 +17,9 @@ namespace EscapeRoom.App
     /// <summary>모듈을 조립하고 한 판의 시작, 저장, 종료를 맡는다.</summary>
     public sealed class GameSession : MonoBehaviour
     {
-        const string MoveKey = "settings.tapToMove", SensitivityKey = "settings.sensitivity", VoiceKey = "settings.voice", MusicKey = "settings.music";
+        const string MoveKey = "settings.tapToMove", SensitivityKey = "settings.sensitivity", VoiceKey = "settings.voice", MusicKey = "settings.music",
+            SoundKey = "settings.sound", LargeKey = "settings.largeText", LeftKey = "settings.leftHanded", GentleKey = "settings.gentle", DifficultyKey = "settings.difficulty";
+        const string HomeScene = "Home";
 
         /// <summary>테스트가 실제 저장을 건드리지 않도록 경로를 바꿀 때만 쓴다.</summary>
         public static string SaveDirectoryOverride;
@@ -57,12 +59,20 @@ namespace EscapeRoom.App
             sound.Build(map);
             sound.VoiceVolume = hud.VoiceVolume = PlayerPrefs.GetFloat(VoiceKey, 1f);
             sound.MusicVolume = hud.MusicVolume = PlayerPrefs.GetFloat(MusicKey, 0.7f);
+            sound.SoundVolume = hud.SoundVolume = PlayerPrefs.GetFloat(SoundKey, 1f);
             hud.Speak = sound.Speak;
+            hud.LargeText = PlayerPrefs.GetInt(LargeKey, 0) == 1;
+            hud.LeftHanded = PlayerPrefs.GetInt(LeftKey, 0) == 1;
+            hud.Gentle = PlayerPrefs.GetInt(GentleKey, 0) == 1;
+            hud.Difficulty = (Difficulty)PlayerPrefs.GetInt(DifficultyKey, 0);
+            hud.HasHome = Application.CanStreamedLevelBeLoaded(HomeScene);
 
             hud.Build(map, control);
             hud.NewGame += () => Begin(null);
             hud.ContinueGame += () => Begin(store.TryLoad(out SaveData data) ? data : null);
             hud.ToTitle += ReturnToTitle;
+            hud.ToHome += () => { SaveNow(); SceneManager.LoadScene(HomeScene); };
+            hud.ZoneChosen += zone => { player.Place(zone.entry, zone.yaw); dirty = true; };
             hud.SettingsChanged += SaveSettings;
             hud.ShowTitle(store.Exists);
         }
@@ -70,16 +80,18 @@ namespace EscapeRoom.App
         public void Begin(SaveData data)
         {
             if (Game != null) throw new InvalidOperationException("이미 시작한 판입니다. 씬을 다시 불러와야 합니다.");
-            Game = new GameContext();
+            Game = new GameContext { Difficulty = hud.Difficulty, Gentle = hud.Gentle };
             if (data != null)
             {
                 data.Apply(Game);
+                hud.Gentle = Game.Gentle;
                 player.Place(data.position, data.yaw);
             }
             foreach (IGameBound bound in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).OfType<IGameBound>())
                 bound.Bind(Game);
             control.Bind(Game);
             hud.Bind(Game);
+            sound.Bind(Game);
             Game.SaveRequested += () => dirty = true;
             story = new StoryDirector(map, Game);
             story.Evaluate();
@@ -90,7 +102,7 @@ namespace EscapeRoom.App
         {
             if (dirty) SaveNow();
             sound.SetPaused(control.Paused);
-            sound.ThemeOn = Game != null && Game.Facts.Has(map.themeFact);
+            sound.ThemeOn = Game != null && !string.IsNullOrEmpty(map.themeFact) && Game.Facts.Has(map.themeFact);
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) hud.Back();
         }
 
@@ -121,11 +133,17 @@ namespace EscapeRoom.App
         void ReturnToTitle()
         {
             SaveNow();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneManager.LoadScene(gameObject.scene.path);
         }
 
         void SaveSettings()
         {
+            if (Game != null && Game.Gentle != hud.Gentle) { Game.Gentle = hud.Gentle; dirty = true; }
+            PlayerPrefs.SetInt(GentleKey, hud.Gentle ? 1 : 0);
+            PlayerPrefs.SetInt(DifficultyKey, (int)hud.Difficulty);
+            PlayerPrefs.SetInt(LargeKey, hud.LargeText ? 1 : 0);
+            PlayerPrefs.SetInt(LeftKey, hud.LeftHanded ? 1 : 0);
+            PlayerPrefs.SetFloat(SoundKey, sound.SoundVolume = hud.SoundVolume);
             PlayerPrefs.SetInt(MoveKey, control.TapToMove ? 1 : 0);
             PlayerPrefs.SetFloat(SensitivityKey, control.Sensitivity);
             PlayerPrefs.SetFloat(VoiceKey, sound.VoiceVolume = hud.VoiceVolume);

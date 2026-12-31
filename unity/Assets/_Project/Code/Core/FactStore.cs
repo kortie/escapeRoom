@@ -49,6 +49,7 @@ namespace EscapeRoom.Core
         public static string ItemUsed(string id) => "item." + id + ".used";
         public static string ClueFound(string id) => "clue." + id + ".found";
         public static string PuzzleSolved(string id) => "puzzle." + id + ".solved";
+        public static string EndingSeen(string id) => "ending." + id + ".seen";
         public static string StoryDone(string id) => "story." + id + ".done";
     }
 }

@@ -144,7 +144,7 @@ namespace EscapeRoom.Tests
             var parts = panel.GetComponentsInChildren<Button>().Select(b => (RectTransform)b.transform)
                 .Concat(panel.GetComponentsInChildren<Text>().Where(t => t.name is "Heading" or "Notice").Select(t => (RectTransform)t.transform))
                 .Select(r => { Bounds b = RectTransformUtility.CalculateRelativeRectTransformBounds(root, r); return (r.name, area: new Rect(b.min, b.size)); }).ToList();
-            Assert.AreEqual(8, parts.Count);
+            Assert.AreEqual(12, parts.Count); // 버튼 10개(구역 고르기는 클리어 뒤에 나온다)와 제목, 안내문
             for (int i = 0; i < parts.Count; i++)
             {
                 Rect a = parts[i].area;

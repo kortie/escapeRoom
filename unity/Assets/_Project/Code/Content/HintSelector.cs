@@ -9,6 +9,9 @@ namespace EscapeRoom.Content
     {
         readonly MapDefinition map;
         readonly FactStore facts;
+        /// <summary>정답을 알려주는 마지막 힌트를 뺀다. 어려움에서 쓴다.</summary>
+        public bool HideAnswers { get; set; }
+
         readonly Dictionary<string, int> shown = new Dictionary<string, int>();
 
         public HintSelector(MapDefinition map, FactStore facts)
@@ -32,11 +35,12 @@ namespace EscapeRoom.Content
             level = count = 0;
             PuzzleEntry p = Current;
             if (p == null || p.hints.Length == 0) return null;
+            int limit = HideAnswers ? Math.Max(1, p.hints.Length - 1) : p.hints.Length;
             shown.TryGetValue(p.id, out int used);
-            int index = Math.Min(used, p.hints.Length - 1);
+            int index = Math.Min(used, limit - 1);
             shown[p.id] = used + 1;
             level = index + 1;
-            count = p.hints.Length;
+            count = limit;
             return p.hints[index];
         }
     }

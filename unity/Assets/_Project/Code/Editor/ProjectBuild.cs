@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using EscapeRoom.Content;
 using UnityEditor;
 using UnityEditor.Build;
@@ -34,21 +35,24 @@ namespace EscapeRoom.Editor
             PlayerSettings.Android.resizeableActivity = true; // 폴더블을 접고 펼 때 화면을 다시 맞춘다.
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.enableFrameTimingStats = true; // 폰에서 GPU 시간을 잰다.
-            MansionScene.Build();
+            // ESCAPEROOM_MAP에 맵 이름을 주면 그 맵만 다시 만든다. 조명을 굽는 데 오래 걸리기 때문이다.
+            string only = Environment.GetEnvironmentVariable("ESCAPEROOM_MAP");
+            foreach ((string name, Action build) in new (string, Action)[] { ("Mansion", MansionScene.Build) })
+                if (string.IsNullOrEmpty(only) || only == name) build();
+            HomeBuilder.Build();
             AssetDatabase.SaveAssets();
         }
 
         public static void BuildAndroid()
         {
-            var map = AssetDatabase.LoadAssetAtPath<MapDefinition>(MansionScene.MapPath);
-            List<string> errors = MapValidator.Validate(map);
+            List<string> errors = HomeBuilder.Maps.SelectMany(m => MapValidator.Validate(AssetDatabase.LoadAssetAtPath<MapDefinition>(m.map))).ToList();
             if (errors.Count > 0) throw new BuildFailedException(string.Join("\n", errors));
 
             string output = Environment.GetEnvironmentVariable("ESCAPEROOM_APK") ?? "Builds/escaperoom-dev.apk";
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { MansionScene.ScenePath },
+                scenes = HomeBuilder.Scenes.ToArray(),
                 locationPathName = output,
                 target = BuildTarget.Android,
                 options = BuildOptions.Development,

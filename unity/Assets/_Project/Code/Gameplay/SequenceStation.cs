@@ -42,7 +42,14 @@ namespace EscapeRoom.Gameplay
             rest = pieces.Select(p => p.body.localPosition).ToArray();
             Game.PuzzleStates.TryGetValue(puzzleId, out string saved);
             rule.Restore(saved, Game.Facts.Has(FactId.PuzzleSolved(puzzleId)));
+            StartEasy();
             for (int i = 0; i < pieces.Length; i++) pieces[i].body.localPosition = Target(i);
+        }
+
+        /// <summary>쉬움에서는 첫 번째가 늘 골라져 있다.</summary>
+        void StartEasy()
+        {
+            if (Game.Difficulty == Difficulty.Easy && !rule.IsSolved && !rule.Chosen.Contains(answer[0])) rule.Restore(answer[0], false);
         }
 
         void OnDisable() => resetting = false;
@@ -57,12 +64,13 @@ namespace EscapeRoom.Gameplay
 
         public void Choose(string id)
         {
-            if (resetting) return;
+            if (resetting || (Game.Difficulty == Difficulty.Easy && id == answer[0])) return;
             SequenceResult result = rule.Choose(id);
             if (result == SequenceResult.Ignored) return;
             if (result == SequenceResult.Wrong)
             {
                 Game.Say(wrongText);
+                StartEasy();
                 StartCoroutine(ShowWrong(id));
             }
             if (result == SequenceResult.Solved)
@@ -72,7 +80,11 @@ namespace EscapeRoom.Gameplay
                 Game.Facts.Set(FactId.PuzzleSolved(puzzleId));
                 NotifyCompleted();
             }
-            else Game.PuzzleStates[puzzleId] = rule.Capture();
+            else
+            {
+                Game.Cue(result == SequenceResult.Wrong ? "book.back" : "book.pull");
+                Game.PuzzleStates[puzzleId] = rule.Capture();
+            }
             Game.RequestSave();
         }
 

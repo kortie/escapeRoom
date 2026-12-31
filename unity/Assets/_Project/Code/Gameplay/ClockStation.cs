@@ -10,13 +10,14 @@ namespace EscapeRoom.Gameplay
     /// <summary>빠진 분침을 끼우고 시각을 맞추는 시계. 문자판은 로컬 -Z를 향한다.</summary>
     public sealed class ClockStation : FocusStation
     {
-        const int MinutesPerTurn = 60, DialMinutes = 720;
+        const int MinutesPerTurn = 60, DialMinutes = 720, easyTolerance = 10;
 
         [SerializeField] string puzzleId;
         [SerializeField] string handItemId;
         [SerializeField, Range(0, DialMinutes - 1)] int startMinutes = 719;
         [SerializeField, Range(0, DialMinutes - 1)] int targetMinutes = 220;
         [SerializeField, Range(0, 10)] int tolerance = 2;
+        [Tooltip("이 사실이 생기면 바늘이 자정으로 간다.")] [SerializeField] string midnightFact;
         [SerializeField] Transform face;
         [SerializeField] Transform hourHand;
         [SerializeField] Transform minuteHand;
@@ -41,10 +42,11 @@ namespace EscapeRoom.Gameplay
         protected override void OnBound()
         {
             int value = startMinutes;
+            int allowed = Game.Difficulty == Difficulty.Easy ? easyTolerance : Game.Difficulty == Difficulty.Hard ? 1 : tolerance;
             if (Solved) value = targetMinutes;
             else if (Game.PuzzleStates.TryGetValue(puzzleId, out string saved) &&
                      int.TryParse(saved, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)) value = parsed;
-            rule = new DialRule(DialMinutes, targetMinutes, tolerance, value);
+            rule = new DialRule(DialMinutes, targetMinutes, allowed, value);
             actions = new[]
             {
                 new FocusAction("-1시간", () => Step(() => rule.Turn(-60))),
@@ -53,6 +55,19 @@ namespace EscapeRoom.Gameplay
                 new FocusAction("+1시간", () => Step(() => rule.Turn(60))),
             };
             Refresh();
+            shown = Midnight ? DialMinutes : rule.Value;
+            Pose(hourHand, minuteHand, Mathf.RoundToInt(shown));
+        }
+
+        bool Midnight => !string.IsNullOrEmpty(midnightFact) && Game.Facts.Has(midnightFact);
+        float shown;
+
+        /// <summary>저택이 깨어나면 멈춰 있던 바늘이 자정까지 흘러간다.</summary>
+        void Update()
+        {
+            if (Game == null || !Midnight || shown >= DialMinutes) return;
+            shown = Mathf.MoveTowards(shown, DialMinutes, 120f * Time.deltaTime);
+            Pose(hourHand, minuteHand, Mathf.RoundToInt(shown));
         }
 
         protected override void OnFocus()

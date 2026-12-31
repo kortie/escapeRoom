@@ -5,251 +5,24 @@
 모든 좌표는 Unity 기준(X 오른쪽, Y 위, Z 앞, 미터)으로 적고 B()에서 Blender 좌표로 바꾼다.
 Mansion_Hall/Study.fbx는 제자리에 놓인 건물, Mansion_Parts.fbx는 이름으로 꺼내 쓰는 움직이는 부품이다.
 """
-import bpy, bmesh, math, random, sys
+import math, random, sys
 from pathlib import Path
 from mathutils import Matrix, Vector
 
-out = Path(sys.argv[sys.argv.index("--") + 1]); out.mkdir(parents=True, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
+sys.path.insert(0, str(Path(__file__).parent))
+from kit import *
+
+out = Path(sys.argv[sys.argv.index("--") + 1])
 random.seed(1159)
-H = 3.6
-B = lambda p: Vector((-p[0], -p[2], p[1]))                              # Unity → Blender
-TILE = {"dark_wood": 1.6, "wood_table_001": 1.2, "herringbone_parquet": 1.7, "wallpaper": (1.25, 1.9), "plastered_wall_04": 2.4, "velour_velvet": .5, "brass": 1, "iron": 1, "gilt": 1, "paper": 1, "umbrella": 1}
-GRAIN_V = {"wood_table_001"}                                            # 나뭇결이 V 방향인 재질
-groups, mats = {}, {}
-
-
-def material(name):
-    if name not in mats: mats[name] = bpy.data.materials.new(name)
-    return mats[name]
-
-
-class Mesh:
-    """한 오브젝트. 같은 묶음, 같은 재질끼리 합친다."""
-    def __init__(self): self.b = bmesh.new(); self.uv = self.b.loops.layers.uv.new("UV0")
-
-
-def mesh(group, mat): return groups.setdefault((group, mat), Mesh())
-
-
-def add(group, mat, verts, faces, uvs=None, uv_of=None, smooth=False):
-    m = mesh(group, mat); vs = [m.b.verts.new(B(v)) for v in verts]
-    for i, f in enumerate(faces):
-        face = m.b.faces.new([vs[k] for k in reversed(f)]); face.smooth = smooth     # 손잡이가 바뀌므로 순서를 뒤집는다.
-        for l, k in zip(face.loops, reversed(range(len(f)))):
-            l[m.uv].uv = uvs[i][k] if uvs else uv_of(verts[f[k]], i)
-
-
-def tile(mat): t = TILE.get(mat, 1); return t if isinstance(t, tuple) else (t, t)
-
-
-def box(group, mat, c, s, bevel=.006, seg=1, rot=None):
-    """모서리를 깎은 상자. 나뭇결은 가장 긴 변을 따라간다."""
-    b = bmesh.new(); bmesh.ops.create_cube(b, size=1); bmesh.ops.scale(b, vec=s, verts=b.verts)
-    if bevel: bmesh.ops.bevel(b, geom=list(b.edges), offset=min(bevel, min(s) * .45), segments=seg, profile=.6, affect="EDGES", clamp_overlap=True)
-    b.normal_update(); tu, tv = tile(mat); off = (random.random(), random.random()); long = max(range(3), key=lambda i: s[i])
-    verts, faces, uvs = [], [], []
-    for f in b.faces:
-        n = max(range(3), key=lambda i: abs(f.normal[i])); a, d = [i for i in range(3) if i != n]
-        if d == long or (long == n and s[d] > s[a]): a, d = d, a                     # a: 결 방향
-        if mat in GRAIN_V: a, d = d, a
-        idx = []
-        for l in f.loops:
-            idx.append(len(verts)); verts.append(l.vert.co.copy())
-        uvs.append([(verts[k][a] / tu + off[0], verts[k][d] / tv + off[1]) for k in idx]); faces.append(idx)
-    R = rot or Matrix.Identity(3); verts = [R @ v + Vector(c) for v in verts]
-    m = mesh(group, mat); cache = {}
-    def vert(v):
-        k = tuple(round(x, 5) for x in v)
-        if k not in cache: cache[k] = m.b.verts.new(B(v))
-        return cache[k]
-    for f, uv in zip(faces, uvs):
-        # b는 이미 바깥을 보는 오른손 좌표라 거울 변환에 맞춰 뒤집는다.
-        try: face = m.b.faces.new([vert(verts[k]) for k in reversed(f)])
-        except ValueError: continue
-        for l, t in zip(face.loops, reversed(uv)): l[m.uv].uv = t
-    b.free()
-
-
-def lathe(group, mat, c, profile, seg=28, rot=None, fold=None, uvscale=1):
-    """(반지름, 높이) 윤곽을 세로축으로 돌린다. fold(각도, 높이비)는 주름에 쓴다."""
-    R = rot or Matrix.Identity(3); verts, faces, uvs = [], [], []
-    for j, (r, y) in enumerate(profile):
-        for i in range(seg + 1):
-            a = 2 * math.pi * i / seg; q = r * (fold(a, j / (len(profile) - 1)) if fold else 1)
-            verts.append(R @ Vector((math.sin(a) * q, y, -math.cos(a) * q)) + Vector(c))
-    n = seg + 1
-    for j in range(len(profile) - 1):
-        for i in range(seg):
-            f = [j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1]; faces.append(f)
-            uvs.append([(i / seg * uvscale, j / len(profile)), (i / seg * uvscale, (j + 1) / len(profile)), ((i + 1) / seg * uvscale, (j + 1) / len(profile)), ((i + 1) / seg * uvscale, j / len(profile))])
-    add(group, mat, verts, faces, uvs, smooth=True)
-
-
-def tube(group, mat, path, r, seg=8):
-    path = [Vector(p) for p in path]; verts, faces, uvs = [], [], []
-    for i, p in enumerate(path):
-        t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized(); a = t.cross(Vector((0.3, .2, 1))).normalized(); b = t.cross(a)
-        rr = r[i] if isinstance(r, (list, tuple)) else r
-        verts += [p + (a * math.cos(2 * math.pi * k / seg) + b * math.sin(2 * math.pi * k / seg)) * rr for k in range(seg)]
-    for i in range(len(path) - 1):
-        for k in range(seg):
-            faces.append([i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k]); uvs.append([(k / seg, i / 4), ((k + 1) / seg, i / 4), ((k + 1) / seg, (i + 1) / 4), (k / seg, (i + 1) / 4)])
-    faces += [list(range(seg))[::-1], [len(verts) - seg + k for k in range(seg)]]; uvs += [[(0, 0)] * seg] * 2
-    add(group, mat, verts, faces, uvs, smooth=True)
-
-
-class Wall:
-    """벽 한 면의 좌표계. s는 벽을 따라, y는 위로, d는 방 안쪽으로 잰다."""
-    def __init__(self, group, axis, at, inward, a, b, doors=(), windows=()):
-        self.g, self.axis, self.at, self.inward, self.a, self.b, self.doors, self.windows = group, axis, at, inward, a, b, doors, windows
-
-    def p(self, s, y, d): return (s, y, self.at + self.inward * d) if self.axis == "x" else (self.at + self.inward * d, y, s)
-
-    def box(self, mat, s0, s1, y0, y1, d0, d1, bevel=.006, seg=1):
-        c = self.p((s0 + s1) / 2, (y0 + y1) / 2, (d0 + d1) / 2); w, h, t = abs(s1 - s0), y1 - y0, abs(d1 - d0)
-        box(self.g, mat, c, (w, h, t) if self.axis == "x" else (t, h, w), bevel, seg)
-
-    def quad(self, mat, s0, s1, y0, y1, d=0., uv=None):
-        flip = (self.inward < 0) == (self.axis == "x")                                     # 방 안쪽에서 볼 때 s가 오른쪽인지
-        v = [self.p(s0, y0, d), self.p(s0, y1, d), self.p(s1, y1, d), self.p(s1, y0, d)]; tu, tv = tile(mat)
-        t = uv or [(s0 / tu, y0 / tv), (s0 / tu, y1 / tv), (s1 / tu, y1 / tv), (s1 / tu, y0 / tv)]
-        f = [0, 1, 2, 3] if flip else [3, 2, 1, 0]
-        add(self.g, mat, v, [f], [[t[i] for i in f]])
-
-    def profile(self, mat, s0, s1, pts):
-        """(안쪽 깊이, 높이) 윤곽을 벽을 따라 뽑는다."""
-        flip = (self.inward < 0) == (self.axis == "x"); tu, tv = tile(mat); run = 0; off = random.random()
-        for (d0, y0), (d1, y1) in zip(pts, pts[1:]):
-            step = math.hypot(d1 - d0, y1 - y0); v = [self.p(s0, y0, d0), self.p(s0, y1, d1), self.p(s1, y1, d1), self.p(s1, y0, d0)]
-            t = [(s0 / tu, run / tv + off), (s0 / tu, (run + step) / tv + off), (s1 / tu, (run + step) / tv + off), (s1 / tu, run / tv + off)]
-            if mat in GRAIN_V: t = [(b, a) for a, b in t]                                   # 몰딩의 결은 벽을 따라간다.
-            f = [0, 1, 2, 3] if flip else [3, 2, 1, 0]; add(self.g, mat, v, [f], [[t[i] for i in f]]); run += step
-
-    def spans(self, top_only=False):
-        """문을 뺀 구간."""
-        edges, at = [], self.a
-        for d0, d1, _ in sorted(self.doors): edges.append((at, d0 - .13)); at = d1 + .13
-        return [e for e in edges + [(at, self.b)] if e[1] - e[0] > .02]
-
-    def build(self):
-        holes = [(a, b, 0, t) for a, b, t in self.doors] + list(self.windows)
-        cuts = sorted({self.a, self.b, *[x for h in holes for x in h[:2]]})
-        for s0, s1 in zip(cuts, cuts[1:]):                                                 # 벽지: 개구부를 뺀 사각형들
-            at = .96
-            for a, b, y0, y1 in sorted([h for h in holes if h[0] < s1 - .001 and h[1] > s0 + .001], key=lambda h: h[2]):
-                if y0 > at: self.quad("wallpaper", s0, s1, at, y0)
-                at = max(at, y1)
-            if at < H - .1: self.quad("wallpaper", s0, s1, at, H - .05)
-        wood = "wood_table_001"
-        for s0, s1 in self.spans():
-            self.quad(wood, s0, s1, 0, .97, .012)
-            self.profile(wood, s0, s1, [(.012, .19), (.028, .185), (.036, .165), (.040, .15), (.040, .0)][::-1])              # 걸레받이
-            self.profile(wood, s0, s1, [(.012, .915), (.028, .92), (.034, .94), (.055, .955), (.062, .97), (.062, .99), (.050, 1.0), (.0, 1.0)])   # 허리 몰딩
-            n = max(1, round((s1 - s0) / .78)); w = (s1 - s0) / n
-            for y0, y1 in ((.185, .27), (.835, .92)): self.box(wood, s0, s1, y0, y1, .0, .034, .005)
-            for i in range(n + 1):
-                x = s0 + i * w; self.box(wood, max(s0, x - .05), min(s1, x + .05), .265, .84, .0, .034, .005)
-            for i in range(n):                                                             # 가운데가 솟은 판
-                self.box(wood, s0 + i * w + .075, s0 + (i + 1) * w - .075, .295, .81, -.02, .030, .024)
-        self.profile("dark_wood", self.a, self.b, [(.0, H - .30), (.018, H - .295), (.022, H - .27), (.022, H - .25), (.045, H - .235), (.06, H - .20), (.09, H - .16), (.13, H - .13), (.15, H - .10), (.15, H - .07), (.17, H - .06), (.17, H)])
-        for a, b, t in self.doors: self.casing(a, b, 0, t)
-        for w in self.windows: self.window(*w)
-
-    def casing(self, a, b, y0, y1, w=.12):
-        for s0, s1 in ((a - w, a), (b, b + w)):
-            self.box("dark_wood", s0, s1, y0, y1 + .01, -.02, .045, .008); self.box("dark_wood", s0 + .025, s1 - .025, y0 + .02, y1, .03, .06, .012)
-        self.box("dark_wood", a - w - .02, b + w + .02, y1, y1 + .16, -.02, .055, .008); self.box("dark_wood", a - w - .06, b + w + .06, y1 + .15, y1 + .20, -.02, .10, .014, 2)
-
-    def window(self, a, b, y0, y1):
-        g = self.g; wood = "dark_wood"
-        for s0, s1 in ((a, a + .05), (b - .05, b)): self.box(wood, s0, s1, y0, y1, -.20, .01)
-        self.box(wood, a, b, y1 - .05, y1, -.20, .01); self.box(wood, a - .16, b + .16, y0 - .05, y0 + .012, -.20, .11, .012, 2)
-        self.casing(a, b, y0, y1)
-        cols, rows = 3, 5; w, h = (b - a - .1) / cols, (y1 - y0 - .1) / rows
-        for i in range(1, cols): self.box(wood, a + .05 + i * w - .012, a + .05 + i * w + .012, y0, y1 - .05, -.14, -.105, .004)
-        for i in range(1, rows): self.box(wood, a + .05, b - .05, y0 + .05 + i * h - .012, y0 + .05 + i * h + .012, -.14, -.105, .004)
-        t = [(0, 0), (0, 1), (1, 1), (1, 0)]
-        if not ((self.inward < 0) == (self.axis == "x")): t = [(1, 0), (1, 1), (0, 1), (0, 0)]
-        self.quad("rain_glass", a + .03, b - .03, y0 - .02, y1 - .03, -.125, uv=t)
-        # 커튼: 주름진 벨벳과 봉
-        rod_y = min(y1 + .16, 3.2); tube(g, "brass", [self.p(a - .42, rod_y, .13), self.p((a + b) / 2, rod_y, .13), self.p(b + .42, rod_y, .13)], .014, 10)
-        for e in (a - .42, b + .42): lathe(g, "brass", self.p(e, rod_y - .03, .13), [(0, 0), (.022, .008), (.03, .03), (.022, .052), (0, .06)], 12)
-        for side, s0, s1 in ((-1, a - .38, a + .06), (1, b - .06, b + .38)): self.curtain(side, s0, s1, .03, rod_y)
-
-    def curtain(self, side, s0, s1, y0, y1):
-        nx, ny, folds = 56, 16, 6.5; verts, faces, uvs = [], [], []; ph = random.random() * 6; flip = (self.inward < 0) == (self.axis == "x")
-        for j in range(ny + 1):
-            v = j / ny; y = y0 + (y1 - y0) * v; tie = math.exp(-((y - 1.15) / .28) ** 2)                      # 허리끈에서 모인다.
-            mid = (s0 + s1) / 2 + side * .10 * tie; half = (s1 - s0) / 2 * (1 - .55 * tie + .10 * (1 - v))
-            for i in range(nx + 1):
-                u = i / nx; w = u * folds * 2 * math.pi + ph + .5 * math.sin(v * 3 + u * 5)
-                verts.append(self.p(mid + (u * 2 - 1) * half, y, .13 + (.042 - .012 * tie) * math.sin(w) + .012 * math.sin(2.3 * w + v * 4)))
-        n = nx + 1
-        for j in range(ny):
-            for i in range(nx):
-                f = [j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1]; f = f if flip else f[::-1]
-                faces.append(f); uvs.append([((k % n) / nx * 2.4, (k // n) / ny * 6) for k in f])
-        add(self.g, "velour_velvet", verts, faces, uvs, smooth=True)
-        c = self.p((s0 + s1) / 2 + side * .10, 1.15, .13); r = (s1 - s0) * .27
-        ring = [(c[0] + (r * math.cos(t) if self.axis == "x" else .065 * math.cos(t)), c[1] - .03 * math.sin(t), c[2] + (.065 * math.sin(t) if self.axis == "x" else r * math.sin(t))) for t in [k * math.pi / 8 for k in range(17)]]
-        tube(self.g, "gilt", ring, .012, 6)
-
-
-def floor_ceiling(g, z0, z1, beams_x, beams_z):
-    t = tile("herringbone_parquet")[0]; f = lambda p, i: (p[0] / t, p[2] / t); q = tile("plastered_wall_04")[0]
-    add(g, "herringbone_parquet", [(-4, 0, z0), (-4, 0, z1), (4, 0, z1), (4, 0, z0)], [[0, 1, 2, 3]], uv_of=f)
-    add(g, "plastered_wall_04", [(-4, H, z0), (-4, H, z1), (4, H, z1), (4, H, z0)], [[3, 2, 1, 0]], uv_of=lambda p, i: (p[0] / q, p[2] / q))
-    for x in beams_x: box(g, "dark_wood", (x, H - .08, (z0 + z1) / 2), (.20, .17, z1 - z0), .018, 2)
-    for z in beams_z: box(g, "dark_wood", (0, H - .075, z), (8, .15, .18), .018, 2)
-
-
-def door_leaf(g, x0, x1, y0, y1, z, thick, both=True):
-    wood = "dark_wood"; w = x1 - x0; box(g, wood, ((x0 + x1) / 2, (y0 + y1) / 2, z), (w, y1 - y0, thick * .55), .004)
-    for sz in ((-1, 1) if both else (1,)):
-        zz = z + sz * thick * .36
-        for a, b in ((x0, x0 + .11), (x1 - .11, x1)): box(g, wood, ((a + b) / 2, (y0 + y1) / 2, zz), (.11, y1 - y0, thick * .3), .006)
-        rows = [y0, y0 + .20, y0 + .86, y0 + .98, y1 - .62, y1 - .52, y1 - .12, y1]
-        for a, b in ((rows[0], rows[1]), (rows[2], rows[3]), (rows[4], rows[5]), (rows[6], rows[7])): box(g, wood, ((x0 + x1) / 2, (a + b) / 2, zz), (w - .2, b - a, thick * .3), .006)
-        for a, b in ((rows[1], rows[2]), (rows[3], rows[4]), (rows[5], rows[6])): box(g, wood, ((x0 + x1) / 2, (a + b) / 2, z + sz * thick * .30), (w - .27, b - a - .05, thick * .34), .026)
-
-
-def knob(g, x, y, z, sz):
-    R = Matrix.Rotation(-sz * math.pi / 2, 3, "X") if sz < 0 else Matrix.Rotation(math.pi / 2, 3, "X")
-    lathe(g, "brass", (x, y, z), [(.034, 0), (.034, .006), (.014, .012), (.012, .035), (.026, .045), (.031, .06), (.024, .073), (0, .078)], 20, R)
-
-
-def sconce(wall, s, y=1.95):
-    """갓을 씌운 벽등. 갓은 발광 재질이다."""
-    g = wall.g; wall.box("brass", s - .035, s + .035, y - .13, y + .10, 0, .018, .012, 2)
-    tube(g, "brass", [wall.p(s, y - .05, .01), wall.p(s, y - .09, .07), wall.p(s, y - .07, .13), wall.p(s, y + .0, .14)], .009, 8)
-    lathe(g, "brass", wall.p(s, y - .01, .14), [(0, 0), (.03, .004), (.034, .014), (.012, .02), (.012, .05)], 16)
-    lathe(g, "lamp_shade", wall.p(s, y + .035, .14), [(.078, 0), (.076, .02), (.050, .145), (.048, .15)], 24)
-
-
-def book(group, cell, x, y, z, w, h, d, tilt=0., atlas="books", cols=8, rows=2):
-    """둥근 책등(앞면 -Z)과 종이. cell은 책등 그림의 칸 번호."""
-    n = 6; u0 = (cell % cols) / cols; du = 1 / cols; v0 = 1 - (cell // cols + 1) / rows; dv = 1 / rows; R = Matrix.Rotation(tilt, 3, "Z")
-    P = lambda px, py, pz: R @ Vector((px, py, pz)) + Vector((x, y, z)); arc = [(-w / 2 + w * i / n, -d / 2 - w * .16 * math.sin(math.pi * i / n)) for i in range(n + 1)]
-    verts, faces, uvs = [], [], []
-    def quad(a, b, c, e, t): k = len(verts); verts.extend((a, b, c, e)); faces.append([k, k + 1, k + 2, k + 3]); uvs.append(t)
-    for i in range(n):
-        (xa, za), (xb, zb) = arc[i], arc[i + 1]; ua, ub = u0 + du * (.02 + .96 * i / n), u0 + du * (.02 + .96 * (i + 1) / n)
-        quad(P(xa, 0, za), P(xa, h, za), P(xb, h, zb), P(xb, 0, zb), [(ua, v0 + .004), (ua, v0 + dv - .004), (ub, v0 + dv - .004), (ub, v0 + .004)])
-    e = [(u0 + du * .06, v0 + dv * .55), (u0 + du * .06, v0 + dv * .63), (u0 + du * .14, v0 + dv * .63), (u0 + du * .14, v0 + dv * .55)]
-    quad(P(-w / 2, 0, d / 2), P(-w / 2, h, d / 2), P(-w / 2, h, -d / 2), P(-w / 2, 0, -d / 2), e); quad(P(w / 2, 0, -d / 2), P(w / 2, h, -d / 2), P(w / 2, h, d / 2), P(w / 2, 0, d / 2), e)
-    add(group, atlas, verts, faces, uvs)
-    t = min(.004, w * .1); q = h - .006
-    add(group, "paper", [P(-w / 2 + t, q, -d / 2), P(-w / 2 + t, q, d / 2), P(w / 2 - t, q, d / 2), P(w / 2 - t, q, -d / 2)], [[0, 1, 2, 3]], [[(0, 0), (0, 1), (1, 1), (1, 0)]])
-
 
 # ---- 현관홀 ----
 hall = [Wall("Hall", "z", -4, 1, 0, 8.9, windows=[(1.6, 2.8, 1.05, 2.95), (7.0, 8.2, 1.05, 2.95)]), Wall("Hall", "z", 4, -1, 0, 8.9),
         Wall("Hall", "x", 0, 1, -4, 4, doors=[(-.9, .9, 2.3)], windows=[(-3.0, -2.0, 1.05, 2.95), (2.0, 3.0, 1.05, 2.95)]), Wall("Hall", "x", 8.9, -1, -4, 4, doors=[(1.4, 2.6, 2.2)])]
 for w in hall: w.build()
 floor_ceiling("Hall", 0, 8.9, (-1.5, 1.5), (1.5, 3.3, 5.7, 7.5))
-for x0, x1 in ((-.9, -.004), (.004, .9)): door_leaf("Hall", x0, x1, .005, 2.29, .04, .08, False)
-for s in (-1, 1): knob("Hall", s * .09, 1.05, .075, 1); box("Hall", "brass", (s * .09, 1.05, .078), (.05, .22, .006), .003)
+# 현관문은 마지막에 열리므로 부품이다. 원점은 경첩.
+for name, s in (("Part_EntranceLeft", 1), ("Part_EntranceRight", -1)):
+    door_leaf(name, *sorted((s * .004, s * .896)), .005, 2.29, 0, .08); knob(name, s * .806, 1.05, .035, 1); box(name, "brass", (s * .806, 1.05, .038), (.05, .22, .006), .003)
 for w, s in ((hall[1], 2.4), (hall[1], 7.4), (hall[3], -2.05), (hall[3], .55), (hall[0], 3.9), (hall[0], 6.1)): sconce(w, s)
 for s in (-1.22, 1.22): sconce(hall[2], s)
 lathe("Hall", "plastered_wall_04", (0, H - .055, 4.5), [(0, 0), (.10, .0), (.16, .012), (.30, .016), (.33, -.0), (.38, .0), (.42, .02), (.55, .03), (.58, .055)], 48)
@@ -267,7 +40,7 @@ for i, (dx, dz, rx, rz) in enumerate(((-.07, -.08, .10, .10), (-.08, .09, -.09, 
 
 # ---- 서재 ----
 study = [Wall("Study", "z", -4, 1, 9.1, 16, windows=[(11.4, 12.6, 1.05, 2.95)]), Wall("Study", "z", 4, -1, 9.1, 16, windows=[(12.9, 14.1, 1.05, 2.95)]),
-         Wall("Study", "x", 9.1, 1, -4, 4, doors=[(1.4, 2.6, 2.2)]), Wall("Study", "x", 16, -1, -4, 4)]
+         Wall("Study", "x", 9.1, 1, -4, 4, doors=[(1.4, 2.6, 2.2)]), Wall("Study", "x", 16, -1, -4, 4, doors=[(-3.5, -2.3, 2.2)])]
 for w in study: w.build()
 floor_ceiling("Study", 9.1, 16, (-1.5, 1.5), (10.8, 12.6, 14.4))
 for w, s in ((study[3], -1.7), (study[3], 2.5), (study[1], 11.2), (study[2], -.6)): sconce(w, s)
@@ -299,6 +72,112 @@ for x in (-.54, .54): box("Study", "dark_wood", S(x, 1.025, .015), (.03, .5, .34
 box("Study", "dark_wood", S(0, .835, -.165), (1.1, .12, .04), .005)
 for y in (.82,): box("Study", "dark_wood", S(0, .80, .0), (1.1, .05, .34), .003)
 
+# ---- 공방 ----
+shop = [Wall("Workshop", "x", 16.2, 1, -4, 4, doors=[(-3.5, -2.3, 2.2)]), Wall("Workshop", "x", 22.4, -1, -4, 4, doors=[(1.4, 2.6, 2.2)]),
+        Wall("Workshop", "z", -4, 1, 16.2, 22.4, windows=[(17.0, 18.0, 1.15, 2.75)]), Wall("Workshop", "z", 4, -1, 16.2, 22.4)]
+for w in shop: w.plain("plastered_wall_04", "wood_plank_wall", 1.25)
+floor("Workshop", "old_planks_02", -4, 4, 16.2, 22.4, 0, 2)
+q = 2.4; add("Workshop", "wood_plank_wall", [(-4, H, 16.2), (-4, H, 22.4), (4, H, 22.4), (4, H, 16.2)], [[3, 2, 1, 0]], uv_of=lambda p, i: (p[0] / q, p[2] / q))
+for x in (-2.6, 0, 2.6): box("Workshop", "dark_wood", (x, H - .10, 19.3), (.22, .22, 6.2), .02, 2)
+for w, s in ((shop[1], -1.9), (shop[1], .4), (shop[1], 3.3), (shop[0], .2), (shop[0], 2.8), (shop[2], 19.0), (shop[3], 21.4)): sconce(w, s)
+for x0, x1, z in ((-3.5, -2.3, 16.1), (1.4, 2.6, 22.5)):                                          # 문지방과 문틀 안쪽
+    box("Workshop", "dark_wood", ((x0 + x1) / 2, .004, z), (1.2, .012, .22), .003); box("Workshop", "dark_wood", ((x0 + x1) / 2, 2.215, z), (1.26, .03, .22), .003)
+    for x in (x0 - .015, x1 + .015): box("Workshop", "dark_wood", (x, 1.1, z), (.03, 2.2, .22), .003)
+# 기어 판: 동쪽 벽. 판 중심 (3.93, 1.42, 19.3), 앞면은 -X
+def east(x, y, z): return (3.93 + z, 1.42 + y, 19.3 - x)                                         # 판의 (오른쪽, 위, 안쪽) → 방
+box("Workshop", "dark_wood", east(0, 0, .02), (.05, 1.05, 1.5), .01, 2)
+for y in (-.5, .5): box("Workshop", "brass", east(0, y, -.012), (.02, .035, 1.5), .006)
+for x in (-.73, .73): box("Workshop", "brass", east(x, 0, -.012), (.02, 1.0, .035), .006)
+box("Workshop", "dark_wood", east(0, -.56, -.12), (.32, .035, 1.5), .008); 
+for x in (-.6, .6): box("Workshop", "iron", east(x, -.66, -.06), (.18, .18, .03), .006)
+Xw = Matrix.Rotation(math.pi / 2, 3, "Z")
+for x in (-.42, -.30, -.084): lathe("Workshop", "iron", east(x, .12, -.005), [(.03, 0), (.03, .008), (.009, .012), (.009, .058), (0, .06)], 16, Xw)
+tube("Workshop", "brass", [east(-.084, .12, -.004), east(.18, .12, -.004), east(.34, .30, -.004), east(.42, .44, -.004)], .010, 8)
+box("Workshop", "dark_wood", east(.42, .60, -.10), (.22, .03, .30), .008)                          # 새 받침
+# 작업대 위 자잘한 부품
+rng = random.Random(77)
+for i in range(11):
+    n = rng.choice((10, 14, 18, 22)); x, z = -3.46 + rng.uniform(-.11, .11), 20.2 + rng.uniform(-.55, .55); a = "brass" if i % 3 else "iron"
+    mark = len(groups.get(("Workshop", a), Mesh()).b.verts) if ("Workshop", a) in groups else 0
+    gear("Workshop", a, (0, 0, 0), n, .0045, .008, 4); m = groups[("Workshop", a)].b; m.verts.ensure_lookup_table()
+    for v in list(m.verts)[mark:]: p = v.co.copy(); ux, uy, uz = -p.x, p.z, -p.y; v.co = B((x + ux, .83 + uz + .001 * i, z + uy))
+for i in range(5):                                                                               # 벽에 걸린 큰 톱니바퀴
+    n, y, z = ((40, 2.35, 20.9), (28, 2.72, 20.45), (32, 2.05, 21.35), (24, 2.75, 21.35), (20, 1.72, 20.75))[i]; mat = ("brass", "iron")[i % 2]; m = mesh("Workshop", mat).b; mark = len(m.verts); gear("Workshop", mat, (0, 0, 0), n, .010, .03); m.verts.ensure_lookup_table()
+    for v in list(m.verts)[mark:]: p = v.co.copy(); ux, uy, uz = -p.x, p.z, -p.y; v.co = B((-3.95 - uz, y + uy, z + ux))
+
+# ---- 안뜰 (실외) ----
+yard = [Wall("Courtyard", "x", 22.6, 1, -7, 7, doors=[(1.4, 2.6, 2.2)]), Wall("Courtyard", "x", 35, -1, -7, 7, doors=[(-2.6, -1.4, 2.2)]), Wall("Courtyard", "z", -7, 1, 22.6, 35), Wall("Courtyard", "z", 7, -1, 22.6, 35)]
+yard[0].plain("castle_brick_07", "old_stone_wall", 1.0, 5.6, cornice=False); yard[1].plain("castle_brick_07", "old_stone_wall", 1.0, 3.2, cornice=False)
+for w in yard[2:]: w.plain("mossy_stone_wall", None, top=3.0, cornice=False)
+floor("Courtyard", "cobblestone_floor_08", -7, 7, 22.6, 35, 0, 4)
+for w, top in ((yard[1], 3.2), (yard[2], 3.0), (yard[3], 3.0)):                                    # 담 위의 갓돌
+    s = w.a
+    while s < w.b - .05: e = min(w.b, s + .8); w.box("stone", s + .006, e - .006, top - .02, top + .10, -.30, .07, .015); s = e
+box("Courtyard", "stone", (0, 5.65, 22.45), (14.2, .18, .5), .03)
+tower = Wall("Courtyard", "x", 35.02, -1, -4.2, 4.2); tower.plain("castle_brick_07", None, top=11.5, y0=3.2, cornice=False)       # 시계탑 바깥
+for s in (-4.2, 4.2): box("Courtyard", "stone", (s, 7.35, 35.1), (.35, 8.3, .3), .04)
+box("Courtyard", "stone", (0, 11.55, 35.2), (9.0, .35, 1.0), .05)
+add("Courtyard", "roof", [(-4.6, 11.7, 34.6), (0, 16.5, 36), (4.6, 11.7, 34.6)], [[0, 1, 2]], [[(0, 0), (1.5, 2), (3, 0)]])
+n = 64; add("Courtyard", "dial", [(0, 7.6, 34.94)] + [(1.5 * math.sin(2 * math.pi * i / n), 7.6 + 1.5 * math.cos(2 * math.pi * i / n), 34.94) for i in range(n)], [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)], uv_of=lambda p, i: (.5 + p[0] / 1.5 * .485, .5 + (p[1] - 7.6) / 1.5 * .485))
+lathe("Courtyard", "stone", (0, 7.6, 34.98), [(1.48, .02), (1.50, .10), (1.62, .12), (1.72, .08), (1.74, -.02)], 64, Matrix.Rotation(-math.pi / 2, 3, "X"))
+for w, s0, s1, top, cnt, sd in ((yard[2], 23.0, 27.0, 2.9, 900, 1), (yard[2], 30.0, 34.5, 2.6, 800, 2), (yard[3], 24.0, 29.0, 2.9, 900, 3), (yard[0], -6.8, -3.2, 5.2, 1100, 4), (yard[1], 2.6, 6.6, 3.1, 900, 5), (tower, 2.4, 4.1, 9.0, 900, 6)): ivy(w, s0, s1, .05 if w is not tower else 3.2, top, cnt, sd)
+# 화단
+for x0, x1, z0, z1 in ((-6.95, -5.9, 23.4, 27.6), (5.9, 6.95, 23.6, 28.4), (-6.95, -5.9, 30.6, 34.6)):
+    for c, s in ((((x0 + x1) / 2, .14, z0), (x1 - x0, .28, .16)), (((x0 + x1) / 2, .14, z1), (x1 - x0, .28, .16)), ((x1 if x0 < 0 else x0, .14, (z0 + z1) / 2), (.16, .28, z1 - z0))): box("Courtyard", "stone", c, s, .02, 2)
+    floor("Courtyard", "soil", x0, x1, z0, z1, .20)
+# 분수 (0, 0, 28.6)
+lathe("Courtyard", "stone", (0, 0, 28.6), [(1.62, 0), (1.62, .10), (1.50, .12), (1.42, .16), (1.38, .30), (1.42, .42), (1.50, .47), (1.50, .53), (1.30, .55), (1.26, .50), (1.24, .20), (0, .20)], 56, uvscale=8)
+lathe("Courtyard", "stone", (0, 0, 28.6), [(.34, .2), (.34, .42), (.24, .48), (.17, .56), (.15, .80), (.17, .98), (.26, 1.04), (.30, 1.09), (.30, 1.13), (0, 1.13)], 32, uvscale=2)
+n = 48; add("Courtyard", "water", [(0, .43, 28.6)] + [(1.27 * math.sin(2 * math.pi * i / n), .43, 28.6 + 1.27 * math.cos(2 * math.pi * i / n)) for i in range(n)], [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)], uv_of=lambda p, i: (p[0], p[2]))
+# 풍경 걸이 (4.3, 0, 33.2), 앞면 -Z
+for x in (3.35, 5.25): tube("Courtyard", "iron", [(x, 0, 33.2), (x, 1.2, 33.2), (x, 2.25, 33.2)], .028, 10); lathe("Courtyard", "stone", (x, 0, 33.2), [(.16, 0), (.16, .10), (.10, .14), (.05, .15)], 20); ball("Courtyard", "iron", (x, 2.28, 33.2), .05)
+tube("Courtyard", "iron", [(3.35 + 1.9 * i / 12, 2.18 + .14 * math.sin(math.pi * i / 12), 33.2) for i in range(13)], .024, 10)
+# 등기둥의 벽등
+for w, s in ((yard[0], .6), (yard[0], 3.4), (yard[1], -3.4), (yard[1], -.6)):
+    w.box("iron", s - .03, s + .03, 2.05, 2.35, 0, .02, .006); tube("Courtyard", "iron", [w.p(s, 2.30, .02), w.p(s, 2.36, .14), w.p(s, 2.30, .22)], .010, 8)
+    for dy in (2.02, 2.28): w.box("iron", s - .07, s + .07, dy, dy + .02, .15, .29, .004)
+    for a in (-.06, .06): [w.box("iron", s + a - .006, s + a + .006, 2.03, 2.29, .22 + b - .006, .22 + b + .006, 0) for b in (-.06, .06)]
+# 담 너머의 나무
+for x, z, h, face, c in ((-10.5, 25, 8.5, 1, 0), (-11, 31, 10, 1, 1), (10.5, 26, 9, -1, 1), (11, 32.5, 8, -1, 0)):
+    v = [(x, 1.5, z - h * .45), (x, 1.5 + h, z - h * .45), (x, 1.5 + h, z + h * .45), (x, 1.5, z + h * .45)]; f = [3, 2, 1, 0] if face > 0 else [0, 1, 2, 3]; t = [(c * .5, 0), (c * .5, 1), (c * .5 + .5, 1), (c * .5 + .5, 0)]
+    add("Courtyard", "tree", v, [f], [[t[i] for i in f]])
+
+# ---- 시계탑 ----
+T = 5.2
+keep = [Wall("Tower", "x", 35.2, 1, -3.5, 3.5, doors=[(-2.6, -1.4, 2.2)]), Wall("Tower", "x", 41.2, -1, -3.5, 3.5), Wall("Tower", "z", -3.5, 1, 35.2, 41.2, windows=[(37.3, 38.7, 1.35, 3.6)]), Wall("Tower", "z", 3.5, -1, 35.2, 41.2)]
+curtain = Wall.curtain; Wall.curtain = lambda *a: None                                             # 탑에는 커튼이 없다.
+glass = Wall.quad; Wall.quad = lambda self, mat, *a, **k: None if mat == "rain_glass" else glass(self, mat, *a, **k)     # 유리 없는 창으로 달빛이 바로 든다.
+for w in keep: w.plain("stone_brick_wall_001", "old_stone_wall", 1.0, T, cornice=False)
+Wall.curtain, Wall.quad = curtain, glass
+floor("Tower", "brown_planks_09", -3.5, 3.5, 35.2, 41.2, 0, 2)
+add("Tower", "wood_plank_wall", [(-3.5, T, 35.2), (-3.5, T, 41.2), (3.5, T, 41.2), (3.5, T, 35.2)], [[3, 2, 1, 0]], uv_of=lambda p, i: (p[0] / 2, p[2] / 2))
+for z in (36.4, 38.2, 40.0): box("Tower", "dark_wood", (0, T - .14, z), (7, .28, .26), .025, 2)
+for x in (-3.3, 3.3): box("Tower", "dark_wood", (x, T / 2, 38.2), (.24, T, .26), .025, 2)
+box("Tower", "dark_wood", (-2, .004, 35.1), (1.2, .012, .22), .003); box("Tower", "dark_wood", (-2, 2.215, 35.1), (1.26, .03, .22), .003)
+for x in (-2.615, -1.385): box("Tower", "dark_wood", (x, 1.1, 35.1), (.03, 2.2, .22), .003)
+for w, s in ((keep[0], 1.0), (keep[1], -2.7), (keep[1], 2.9), (keep[3], 36.4)): sconce(w, s, 2.1)
+# 큰 문자판 테두리와 그 아래 기계 상자 (앞면 z 40.75)
+lathe("Tower", "brass", (0, 3.35, 41.12), [(.99, .02), (1.00, .05), (1.08, .07), (1.13, .03), (1.14, -.03)], 64, Matrix.Rotation(-math.pi / 2, 3, "X"))
+box("Tower", "dark_wood", (0, .45, 40.95), (3.9, .9, .46), .012, 2); box("Tower", "dark_wood", (0, 1.90, 40.95), (3.9, .16, .46), .012, 2)
+for x0, x1 in ((-1.95, -.45), (.45, .62), (1.78, 1.95)): box("Tower", "dark_wood", ((x0 + x1) / 2, 1.36, 40.95), (x1 - x0, .94, .46), .008)
+box("Tower", "dark_wood", (0, 1.36, 40.97), (.9, .94, .38), .004); box("Tower", "velour_velvet", (1.2, 1.36, 41.12), (1.16, .92, .02), .002)
+for y in (.90, 1.82): box("Tower", "brass", (0, y, 40.715), (3.9, .025, .012), .004)
+for x in (-1.45, -.95): gear("Tower", "brass", (x, 1.36, 40.71), 30 if x < -1.2 else 24, .0092, .02, 5, 0 if x < -1.2 else math.radians(7.5))
+box("Tower", "brass", (0, 1.36, 40.765), (.62, .30, .03), .008, 2); box("Tower", "iron", (0, 1.36, 40.752), (.50, .20, .02), .003)
+lathe("Tower", "brass", (1.52, 1.36, 41.10), [(.085, 0), (.085, .02), (.05, .03), (.03, .16), (0, .165)], 28, Matrix.Rotation(-math.pi / 2, 3, "X"))
+box("Tower", "dark_wood", (.92, 1.02, 40.98), (.42, .02, .26), .003)
+# 창가의 렌즈 받침 (-2.75, 38)
+lathe("Tower", "stone", (-2.75, 0, 38), [(.26, 0), (.26, .08), (.18, .12), (.12, .2), (.10, .9), (.14, 1.02), (.22, 1.06), (.22, 1.12), (0, 1.12)], 28)
+# 벽을 채운 큰 톱니바퀴 장치 (동쪽)
+for n, y, z, mm in ((60, 3.2, 39.6, .022), (36, 3.75, 38.68, .022), (28, 2.5, 38.93, .022)):
+    m = mesh("Tower", "iron" if n == 36 else "brass").b; mark = len(m.verts); gear("Tower", "iron" if n == 36 else "brass", (0, 0, 0), n, mm, .05, 6); m.verts.ensure_lookup_table()
+    for v in list(m.verts)[mark:]: p = v.co.copy(); ux, uy, uz = -p.x, p.z, -p.y; v.co = B((3.36 + uz, y + uy, z - ux))
+
+# ---- 현관 밖 (마지막에 문이 열리면 보인다) ----
+floor("Porch", "cobblestone_floor_08", -2.2, 2.2, -5, -.1); add("Porch", "hedge", [(-6, 0, -5), (-6, 1.5, -5), (6, 1.5, -5), (6, 0, -5)], [[3, 2, 1, 0]], [[(6, 0), (6, 1), (0, 1), (0, 0)]])
+for s in (-1, 1): box("Porch", "stone", (s * 1.25, 1.2, -.75), (.34, 2.4, .34), .03, 2); box("Porch", "stone", (s * 1.25, .12, -.75), (.46, .24, .46), .03)
+box("Porch", "stone", (0, 2.5, -.6), (3.1, .25, 1.0), .03)
+
 # ---- 움직이는 부품 (원점 기준) ----
 door_leaf("Part_StudyDoor", .01, 1.19, .01, 2.195, 0, .08)
 box("Part_StudyDoor", "brass", (.6, 1.65, -.045), (.34, .15, .008), .003); box("Part_StudyDoor", "brass", (1.10, 1.05, -.043), (.05, .20, .006), .003); box("Part_StudyDoor", "iron", (1.10, 1.05, -.047), (.018, .03, .004), .001)
@@ -307,12 +186,6 @@ for y in (-.215, .215): box("Part_SecretPanel", "dark_wood", (0, y, -.012), (1.1
 for x in (-.525, .525): box("Part_SecretPanel", "dark_wood", (x, 0, -.012), (.05, .5, .016), .005)
 for i in range(4): book(f"Part_Season{i}", i, 0, -.225, 0, .2, .45, .28, atlas="season", cols=4, rows=1)
 
-def flat(group, mat, outline, z, thick):
-    """윤곽(왼쪽 절반, 아래에서 위로)을 좌우 대칭으로 뽑은 얇은 판. 앞면은 -Z."""
-    left = [(-x, y) for x, y in outline]; right = [(x, y) for x, y in outline]; n = len(outline); verts = [(x, y, z - thick) for x, y in left + right] + [(x, y, z) for x, y in left + right]; faces = []
-    for i in range(n - 1):
-        faces.append([i, i + 1, n + i + 1, n + i]); faces.append([i, 2 * n + i, 2 * n + i + 1, i + 1]); faces.append([n + i + 1, 3 * n + i + 1, 3 * n + i, n + i])
-    add(group, mat, verts, faces, [[(verts[k][0], verts[k][1]) for k in f] for f in faces])
 def hand(group, mat, length, w, z, thick, spade):
     k = length; o = [(w * .7, -k * .16), (w * 1.1, -k * .10), (w * .55, -k * .03)]
     o += [(w * 1.5, -w * .9), (w * 1.75, 0), (w * 1.5, w * .9), (w * .55, w * 1.7)]
@@ -343,19 +216,59 @@ e = .012; add("Part_Rug", "rug", [(-1.3, e, -2.5), (-1.3, e, 2.5), (1.3, e, 2.5)
 for (ax, az), (bx_, bz_) in (((-1.3, -2.5), (1.3, -2.5)), ((1.3, -2.5), (1.3, 2.5)), ((1.3, 2.5), (-1.3, 2.5)), ((-1.3, 2.5), (-1.3, -2.5))):
     add("Part_Rug", "rug", [(ax, 0, az), (ax, e, az), (bx_, e, bz_), (bx_, 0, bz_)], [[0, 1, 2, 3]], [[(.01, .01), (.01, .02), (.02, .02), (.02, .01)]])
 
-# ---- 내보내기 ----
-files = {}
-for (group, mat), m in groups.items():
-    me = bpy.data.meshes.new(f"{group}_{mat}"); m.b.normal_update(); m.b.to_mesh(me); me.materials.append(material(mat))
-    o = bpy.data.objects.new(f"{group}_{mat}", me); bpy.context.collection.objects.link(o); files.setdefault(group if not group.startswith("Part_") else "Parts", {}).setdefault(group, []).append(o)
-for name, sets in files.items():
-    bpy.ops.object.select_all(action="DESELECT"); total = 0
-    for group, objs in sets.items():
-        if name == "Parts" and len(objs) > 1:
-            bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in objs]; bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); objs[:] = [objs[0]]
-        if name == "Parts": objs[0].name = group[5:]
-    bpy.ops.object.select_all(action="DESELECT")
-    for objs in sets.values():
-        for o in objs: o.select_set(True); o.data.calc_loop_triangles(); total += len(o.data.loop_triangles)
-    bpy.ops.export_scene.fbx(filepath=str(out / f"Mansion_{name}.fbx"), use_selection=True, bake_space_transform=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_anim=False)
-    print(f"BUILT {name} 삼각형 {total}", {o.name: len(o.data.loop_triangles) for objs in sets.values() for o in objs})
+# 공방, 안뜰, 시계탑의 부품
+door_leaf("Part_WorkshopDoor", .01, 1.19, .01, 2.195, 0, .08); knob("Part_WorkshopDoor", 1.08, 1.05, -.035, -1); box("Part_WorkshopDoor", "brass", (.6, 1.65, -.045), (.34, .15, .008), .003)
+door_leaf("Part_YardDoor", .01, 1.19, .01, 2.195, 0, .08); knob("Part_YardDoor", 1.08, 1.05, -.035, -1); knob("Part_YardDoor", 1.08, 1.05, .035, 1)
+for i in range(7): box("Part_TowerDoor", "wood_plank_wall", (.10 + i * .1665, 1.10, 0), (.160, 2.18, .06), .008)
+for y in (.35, 1.1, 1.85): box("Part_TowerDoor", "iron", (.6, y, -.036), (1.12, .09, .014), .004); box("Part_TowerDoor", "iron", (.6, y, .036), (1.12, .09, .014), .004)
+tube("Part_TowerDoor", "iron", [(1.0 + .06 * math.sin(k * math.pi / 8), .98 - .06 * math.cos(k * math.pi / 8), -.06) for k in range(17)], .010, 6)
+for n, mat in ((12, "iron"), (18, "brass"), (24, "brass"), (36, "brass")): gear(f"Part_Gear{n}", mat, (0, 0, 0), n, .008, .022, 3 if n == 12 else 5)
+gear("Part_BigGear", "brass", (0, 0, 0), 44, .022, .05, 6)
+
+def bird():
+    """앞면이 -Z인 태엽 새. 날개의 원점은 어깨다."""
+    g = "Part_Bird"; tilt = Matrix.Rotation(math.radians(-28), 3, "X"); ball(g, "tin_teal", (0, .105, .01), (.060, .072, .088), tilt, 24, 14); ball(g, "tin_cream", (0, .092, -.022), (.045, .056, .062), tilt, 20, 12)
+    ball(g, "tin_teal", (0, .195, -.045), .046, None, 22, 14); lathe(g, "brass", (0, .195, -.082), [(.017, 0), (.012, .016), (0, .042)], 14, Matrix.Rotation(-math.pi / 2, 3, "X"))
+    for s in (-1, 1): ball(g, "brass", (s * .030, .207, -.075), .0125, None, 12, 8); ball(g, "tin_dark", (s * .034, .208, -.083), .0085, None, 12, 8); tube(g, "brass", [(s * .022, .05, 0), (s * .022, .02, -.004), (s * .022, .004, -.012)], .005, 6); box(g, "brass", (s * .022, .004, -.02), (.018, .006, .045), .002)
+    for i in range(5): a = (i - 2) * .16; box(g, "tin_teal" if i % 2 else "brass", (math.sin(a) * .075, .085 + .004 * i, .135), (.024, .005, .13), .002, 1, Matrix.Rotation(-a, 3, "Y") @ Matrix.Rotation(math.radians(-14), 3, "X"))
+    for i in range(3): tube(g, "brass", [(0, .235, -.045 + i * .012), (0, .262 + .006 * i, -.035 + i * .022), (0, .275, -.018 + i * .028)], .004, 6)
+    tube(g, "brass", [(0, .14, .07), (0, .155, .105)], .005, 8)
+    for s in (-1, 1): ball(g, "brass", (s * .017, .163, .115), (.018, .018, .004), None, 14, 8)
+    for name, s in (("Part_WingL", -1), ("Part_WingR", 1)):
+        for i in range(4): ball(name, "tin_teal" if i % 2 == 0 else "brass", (s * (.010 + .003 * i), -.030 - .010 * i, .010 + .020 * i), (.007, .052 - .004 * i, .024), Matrix.Rotation(math.radians(-38), 3, "X"), 14, 8)
+bird()
+
+def doll():
+    """앞면이 -Z인 태엽 인형. 키 약 0.58m. 다리의 원점은 엉덩이다."""
+    g = "Part_Doll"; lathe(g, "doll_coat", (0, .20, 0), [(.0, .0), (.098, .0), (.105, .02), (.088, .10), (.070, .17), (.078, .22), (.066, .255), (.03, .27), (0, .27)], 28)
+    for y in (.27, .32, .37): ball(g, "brass", (0, y, -.082 + .02 * (y - .27) * 4), .0085, None, 10, 6)
+    lathe(g, "brass", (0, .355, 0), [(.074, 0), (.076, .008), (.074, .018)], 24); ball(g, "porcelain", (0, .515, 0), (.062, .066, .060), None, 24, 16)
+    for s in (-1, 1):
+        ball(g, "tin_dark", (s * .022, .522, -.055), .0072, None, 10, 8); ball(g, "doll_coat", (s * .036, .500, -.048), (.010, .007, .004), None, 10, 6)
+        ball(g, "doll_coat", (s * .088, .425, 0), .026, None, 12, 8); tube(g, "doll_coat", [(s * .092, .42, 0), (s * .108, .34, -.012), (s * .105, .27, -.035)], [.022, .019, .016], 10); ball(g, "porcelain", (s * .105, .258, -.04), .017, None, 12, 8)
+    tube(g, "tin_dark", [(-.016 + .004 * i, .492 - .006 * math.sin(math.pi * i / 8), -.0585) for i in range(9)], .0022, 5)
+    lathe(g, "tin_dark", (0, .555, 0), [(.066, 0), (.068, .006), (.052, .012), (.050, .075), (.044, .085), (0, .088)], 24); lathe(g, "brass", (0, .566, 0), [(.053, 0), (.053, .012)], 24)
+    for name, s in (("Part_LegL", -1), ("Part_LegR", 1)): tube(name, "tin_dark", [(0, 0, 0), (0, -.10, 0), (0, -.19, 0)], [.024, .021, .020], 10); box(name, "wood_table_001", (0, -.197, -.016), (.042, .026, .085), .008, 2)
+    k = "Part_WindKey"; tube(k, "brass", [(0, 0, 0), (0, 0, .05)], .007, 8); [ball(k, "brass", (s * .026, 0, .062), (.028, .022, .006), None, 16, 8) for s in (-1, 1)]
+doll()
+
+for i, L in enumerate((1.0, .84, .70, .52)):                                                     # 도, 레, 미, 솔. 매단 곳이 원점이다.
+    g = f"Part_Chime{i}"; tube(g, "iron", [(0, 0, 0), (0, -.07, 0), (0, -.14, 0)], .003, 6)
+    lathe(g, "verdigris", (0, -.14 - L, 0), [(.026, 0), (.034, 0), (.034, L * .5), (.034, L - .01), (.028, L), (0, L)], 22); lathe(g, "brass", (0, -.20, 0), [(.036, 0), (.038, .008), (.036, .016)], 22)
+    u = i / 4; box(g, "dark_wood", (0, -.14 - L * .5, -.040), (.17, .17, .012), .004); card(g, "note", .15, .15, (u, 0, u + .25, 1), (0, -.14 - L * .5, -.0475))
+for i in range(4): card(f"Part_Note{i}", "note_glow", .20, .20, (i / 4, 0, i / 4 + .25, 1))
+card("Part_Halo", "halo", 1, 1)
+lathe("Part_FountainCap", "stone", (0, 0, 0), [(.29, 0), (.30, .02), (.27, .10), (.18, .17), (.09, .20), (.06, .24), (.075, .29), (.05, .34), (0, .36)], 32, uvscale=2)
+X = Matrix.Rotation(-math.pi / 2, 3, "X"); lathe("Part_Lens", "brass", (0, 0, .008), [(.075, 0), (.085, .002), (.088, .010), (.085, .018), (.075, .02)], 36, X); lathe("Part_Lens", "lens", (0, 0, .004), [(.076, 0), (.05, .006), (0, .009)], 36, X)
+tube("Part_Lens", "brass", [(0, -.085, 0), (0, -.12, 0), (0, -.16, 0)], .008, 8); lathe("Part_Lens", "brass", (0, -.175, 0), [(0, 0), (.04, 0), (.04, .008), (.012, .016)], 20)
+g = "Part_Wheel"; n = 60; w = .044; r = .086; v = [(x, r * math.sin(2 * math.pi * (i / n - .05)), -r * math.cos(2 * math.pi * (i / n - .05))) for i in range(n + 1) for x in (-w, w)]
+add(g, "digits", v, [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(n)], [[(0, i / n), (0, (i + 1) / n), (1, (i + 1) / n), (1, i / n)] for i in range(n)], smooth=True)
+for s in (-1, 1): lathe(g, "brass", (s * w, 0, 0), [(r + .003, 0), (r + .003, .006), (0, .006)], 40, Matrix.Rotation(-s * math.pi / 2, 3, "Z"))
+g = "Part_Lever"; tube(g, "brass", [(0, 0, 0), (0, .05, -.03), (0, .12, -.05)], .010, 10); ball(g, "doll_coat", (0, .135, -.055), .024)
+box("Part_Cover", "dark_wood", (0, 0, 0), (1.17, .93, .022), .003); box("Part_Cover", "dark_wood", (0, 0, -.012), (1.0, .76, .020), .016); lathe("Part_Cover", "brass", (0, 0, -.02), [(.11, 0), (.12, .006), (.10, .014), (0, .016)], 32, X)
+n = 64; add("Part_BigDial", "dial", [(0, 0, 0)] + [(math.sin(2 * math.pi * i / n), math.cos(2 * math.pi * i / n), 0) for i in range(n)], [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)], uv_of=lambda p, i: (.5 + p[0] * .485, .5 + p[1] * .485))
+card("Part_MoonMarks", "moonmarks", 2, 2); card("Part_Blueprint", "blueprint", .92, .66); card("Part_Letter", "letter", .30, .40)
+pieces = [[(-.5, .5), (-.05, .5), (-.15, .1), (-.5, .05)], [(-.05, .5), (.5, .5), (.5, .12), (.2, .05), (-.15, .1)], [(-.5, .05), (-.15, .1), (-.1, -.2), (-.2, -.5), (-.5, -.5)], [(-.15, .1), (.2, .05), (.25, -.25), (-.1, -.2)], [(.2, .05), (.5, .12), (.5, -.5), (-.2, -.5), (-.1, -.2), (.25, -.25)]]
+for i, p in enumerate(pieces): add(f"Part_Drawing{i + 1}", "drawing", [(x * .72, y * .54, 0) for x, y in p], [list(range(len(p)))], [[(x + .5, y + .5) for x, y in p]])
+
+export(out, "Mansion")

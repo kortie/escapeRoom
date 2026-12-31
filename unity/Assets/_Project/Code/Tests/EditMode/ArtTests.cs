@@ -62,7 +62,7 @@ namespace EscapeRoom.Tests.EditMode
         {
             Assert.IsNotEmpty(LightmapSettings.lightmaps);
             Assert.IsTrue(LightmapSettings.lightProbes && LightmapSettings.lightProbes.count > 100);
-            foreach (string shell in new[] { "HallShell", "StudyShell" })
+            foreach (string shell in new[] { "HallShell", "StudyShell", "WorkshopShell", "CourtyardShell", "TowerShell" })
                 foreach (MeshRenderer r in GameObject.Find(shell).GetComponentsInChildren<MeshRenderer>().Where(r => r.receiveGI == ReceiveGI.Lightmaps))
                     Assert.That(r.lightmapIndex, Is.InRange(0, LightmapSettings.lightmaps.Length - 1), r.name + ": 라이트맵 없음");
             foreach (ReflectionProbe p in Object.FindObjectsByType<ReflectionProbe>(FindObjectsInactive.Exclude)) Assert.IsTrue(p.bakedTexture, p.name);
@@ -71,9 +71,10 @@ namespace EscapeRoom.Tests.EditMode
 
         [Test] public void FitsMobileBudget()
         {
+            // 구역별로 나눠 그리므로 화면당 예산은 3단계의 EveryZoneFitsBudget과 폰 측정이 본다. 여기서는 맵 전체가 터무니없이 커지지 않는지만 본다.
             long triangles = Renderers().Select(r => r.GetComponent<MeshFilter>()).Where(f => f && f.sharedMesh)
                 .Sum(f => Enumerable.Range(0, f.sharedMesh.subMeshCount).Sum(i => (long)f.sharedMesh.GetIndexCount(i) / 3));
-            Assert.LessOrEqual(triangles, 300000, "전체 삼각형");
+            Assert.LessOrEqual(triangles, 900000, "전체 삼각형");
 
             long bytes = 0;
             string[] used = AssetDatabase.GetDependencies(Folder + "/Mansion.unity").Where(p => p.StartsWith(Folder)).ToArray();

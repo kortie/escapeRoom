@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """맵 1의 배경음악과 빗소리를 합성한다. 외부 음원을 쓰지 않는다.
 
-  python tools/audio/make_music.py [출력 폴더]      (numpy, scipy, soundfile 필요)
+  python tools/audio/make_music.py [출력 폴더 [bed theme tick rain]]      (numpy, scipy, soundfile 필요)
 
 두 층의 길이와 화음이 같아서 게임이 함께 재생하며 섞을 수 있다.
   mansion_bed    낮은 현과 드문 피아노. 처음부터 들린다.
-  mansion_theme  오르골과 시계 초침. 시계가 풀린 뒤 서서히 들어온다.
+  mansion_theme  오르골. 시계가 풀린 뒤 서서히 들어온다.
+  mansion_tick   시계 초침. P6을 푼 뒤에만 들린다.
 주제 선율 솔-미-도-레-솔은 P3에서 태엽 새가 부르는 노래다.
 """
 import sys
@@ -126,7 +127,7 @@ def bed():
 
 
 def theme():
-    m, k = Track(), Track()
+    m = Track()
     for b, q, n in MELODY:
         human = RNG.normal(0, .014)
         m.add(b * BAR + q * BEAT + human, musicbox(hz(n), .5 + .12 * (q == 0)), pan=.18)
@@ -134,8 +135,14 @@ def theme():
     for b, (_, high) in enumerate(CHORDS):            # 옅은 분산화음
         for i, n in enumerate(high.split()):
             m.add(b * BAR + (i + .5) * BEAT + RNG.normal(0, .01), musicbox(hz(n), .13), pan=(-.4, 0, .4)[i])
+    return reverb(m.x * .5, 2.6, .5, 6500)
+
+
+def ticking():
+    """시계 초침. 마지막 1분이 흐른 뒤에만 들린다."""
+    k = Track()
     for i in range(BARS * 3): k.add(i * BEAT, tick(i % 2 == 0), .055 + .02 * (i % 3 == 0), pan=-.35)
-    return reverb(m.x * .5, 2.6, .5, 6500) + reverb(k.x, 1.2, .3, 5000)
+    return reverb(k.x, 1.2, .3, 5000)
 
 
 def rain():
@@ -172,6 +179,9 @@ def save(path, x, peak_db, rms_db=None):
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parents[2] / "unity/Assets/_Project/Maps/Mansion/Audio")
     out.mkdir(parents=True, exist_ok=True)
-    save(out / "mansion_bed.ogg", bed(), -2, -21)
-    save(out / "mansion_theme.ogg", theme(), -2, -23)
-    save(out / "rain.ogg", rain(), -3, -27)
+    only = sys.argv[2:]                               # 이름을 적으면 그것만 다시 만든다.
+    def want(n): return not only or n in only
+    if want("bed"): save(out / "mansion_bed.ogg", bed(), -2, -21)
+    if want("theme"): save(out / "mansion_theme.ogg", theme(), -2, -23)
+    if want("tick"): save(out / "mansion_tick.ogg", ticking(), -3, -34)
+    if want("rain"): save(out / "rain.ogg", rain(), -3, -27)

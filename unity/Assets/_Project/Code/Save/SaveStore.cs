@@ -20,10 +20,12 @@ namespace EscapeRoom.Save
         public List<PuzzleState> puzzles = new List<PuzzleState>();
         public Vector3 position;
         public float yaw;
+        public int difficulty;
+        public bool gentle;
 
         public static SaveData Capture(string mapId, GameContext game, Vector3 position, float yaw)
         {
-            var data = new SaveData { mapId = mapId, position = position, yaw = yaw };
+            var data = new SaveData { mapId = mapId, position = position, yaw = yaw, difficulty = (int)game.Difficulty, gentle = game.Gentle };
             data.facts.AddRange(game.Facts.All);
             data.facts.Sort(StringComparer.Ordinal);
             foreach (var p in game.PuzzleStates) data.puzzles.Add(new PuzzleState { id = p.Key, state = p.Value });
@@ -32,6 +34,8 @@ namespace EscapeRoom.Save
 
         public void Apply(GameContext game)
         {
+            game.Difficulty = Enum.IsDefined(typeof(Difficulty), difficulty) ? (Difficulty)difficulty : Difficulty.Normal;
+            game.Gentle = gentle;
             game.Facts.Load(facts);
             game.PuzzleStates.Clear();
             foreach (PuzzleState p in puzzles)
