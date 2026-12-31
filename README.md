@@ -9,15 +9,17 @@ Unity와 Blender로 만드는 1인칭 Android 방탈출 게임.
 
 ## 현재 상태
 
-1단계(회색 상자): 맵 1의 현관홀과 서재, 퍼즐 P1~P2.
+2단계(그래픽과 소리 시험): 맵 1의 현관홀과 서재, 퍼즐 P1~P2, 구운 조명, 자막 음성, 배경음악.
 
-아직 없는 것: 소리, 순한 모드, 난이도, 번역 테이블, 맵 선택 화면, 에셋 팩 다운로드.
+아직 없는 것: 효과음, 순한 모드, 난이도, 번역 테이블, 맵 선택 화면, 에셋 팩 다운로드.
 
 ## 실행
 
-Unity **6000.6.11f1**로 `unity/`를 열고 `Assets/_Project/Maps/Mansion/Mansion_Graybox.unity`를 실행한다. 에디터에서는 마우스가 터치로 동작한다.
+Unity **6000.6.11f1**로 `unity/`를 열고 `Assets/_Project/Maps/Mansion/Mansion.unity`를 실행한다. 에디터에서는 마우스가 터치로 동작한다.
 
-회색 상자 씬과 맵 데이터는 코드에서 만든다. `Code/Editor/MansionGraybox.cs`와 `MansionContent.cs`를 고친 뒤 메뉴 **Escape Room > 맵 1 회색 상자 다시 만들기**를 실행한다. 씬을 직접 고친 내용은 이때 덮어써진다.
+씬과 맵 데이터는 코드에서 만든다. `Code/Editor/`의 `MansionScene.cs`(충돌체와 퍼즐), `MansionArt.cs`(재질, 가구, 조명), `MansionContent.cs`(이야기)를 고친 뒤 메뉴 **Escape Room > 맵 1 다시 만들기 (조명 굽기 포함)** 를 실행한다. 씬을 직접 고친 내용은 덮어써진다.
+
+자막 글을 바꾸면 맵을 다시 만들고(글 목록 갱신) `python tools/audio/make_voice.py`를 실행한 뒤 맵을 한 번 더 만든다. 음악, 재질 그림, 모델도 `tools/` 아래 스크립트로 다시 만들 수 있다. 사용법은 각 파일 첫머리에 있다.
 
 ## 검증
 

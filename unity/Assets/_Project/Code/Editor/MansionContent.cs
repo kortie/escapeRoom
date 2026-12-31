@@ -18,6 +18,7 @@ namespace EscapeRoom.Editor
             map.summary = "내일이면 팔리는 외할아버지의 저택.\n모든 시계가 자정 1분 전에 멈춰 있다.";
             map.spookiness = 2;
             map.endFact = "story.mansion.stage_end.done";
+            map.themeFact = "puzzle." + Clock + ".solved";
             map.endTitle = "1단계 완료";
             map.endText = "공방 열쇠와 낡은 크랭크를 찾았다.\n할아버지는 왜 시계를 멈췄을까?\n\n다음 이야기는 제작 중입니다.";
             map.items = new List<ItemEntry>

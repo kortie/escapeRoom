@@ -33,13 +33,14 @@ namespace EscapeRoom.Editor
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.Android.resizeableActivity = true; // 폴더블을 접고 펼 때 화면을 다시 맞춘다.
             PlayerSettings.colorSpace = ColorSpace.Linear;
-            MansionGraybox.Build();
+            PlayerSettings.enableFrameTimingStats = true; // 폰에서 GPU 시간을 잰다.
+            MansionScene.Build();
             AssetDatabase.SaveAssets();
         }
 
         public static void BuildAndroid()
         {
-            var map = AssetDatabase.LoadAssetAtPath<MapDefinition>(MansionGraybox.MapPath);
+            var map = AssetDatabase.LoadAssetAtPath<MapDefinition>(MansionScene.MapPath);
             List<string> errors = MapValidator.Validate(map);
             if (errors.Count > 0) throw new BuildFailedException(string.Join("\n", errors));
 
@@ -47,7 +48,7 @@ namespace EscapeRoom.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { MansionGraybox.ScenePath },
+                scenes = new[] { MansionScene.ScenePath },
                 locationPathName = output,
                 target = BuildTarget.Android,
                 options = BuildOptions.Development,

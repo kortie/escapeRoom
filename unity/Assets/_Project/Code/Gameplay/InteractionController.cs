@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EscapeRoom.Content;
 using EscapeRoom.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -160,7 +161,7 @@ namespace EscapeRoom.Gameplay
                 pending = target;
                 return;
             }
-            game.Say("여기서는 닿지 않는다.");
+            game.Say(CommonLines.OutOfReach);
         }
 
         void UpdatePending()
@@ -176,7 +177,7 @@ namespace EscapeRoom.Gameplay
             else if (player.Arrived)
             {
                 pending = null;
-                game.Say("조금 더 가까이 가 보자.");
+                game.Say(CommonLines.ComeCloser);
             }
         }
 
@@ -210,8 +211,8 @@ namespace EscapeRoom.Gameplay
         public void UseItem(string itemId)
         {
             if (!game.Owns(itemId)) return;
-            if (!Focus) game.Say("쓸 곳을 먼저 가까이서 살펴보자.");
-            else if (!Focus.TryUseItem(itemId)) game.Say("여기에는 맞지 않는다.");
+            if (!Focus) game.Say(CommonLines.PickPlaceFirst);
+            else if (!Focus.TryUseItem(itemId)) game.Say(CommonLines.WrongItem);
         }
     }
 }

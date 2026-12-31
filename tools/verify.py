@@ -134,6 +134,29 @@ def device(serial):
     report(0, "폰 오류 로그 없음", bool(pid) and not bad, " / ".join(bad[:3])[:500])
 
 
+def performance(serial):
+    """개발 빌드를 -perf로 실행해 정해진 시점들의 프레임과 장면 크기를 잰다. 플레이어의 저장은 쓰지 않는다."""
+    adb = [SDK / "platform-tools/adb", "-s", serial]
+    sh = lambda *a, t=30: run([*adb, "shell", *a], t).stdout.strip()
+    sh("am", "force-stop", PACKAGE)
+    since = sh("date", "+'%m-%d %H:%M:%S.000'")
+    sh("am", "start", "-n", f"{PACKAGE}/com.unity3d.player.UnityPlayerActivity", "-e", "unity", "-perf")
+    lines, end = [], time.time() + 75
+    while time.time() < end and not any("PERF done" in l for l in lines):
+        time.sleep(3)
+        lines = [l for l in run([*adb, "logcat", "-d", "-T", since, "-s", "Unity:I"], 60).stdout.splitlines() if "PERF " in l]
+    memory = re.search(r"TOTAL PSS:\s+(\d+)", sh("dumpsys", "meminfo", PACKAGE))
+    sh("am", "force-stop", PACKAGE)
+    views = [dict(re.findall(r"(\w+)=(\S+)", l)) for l in lines if "view=" in l]
+    if not views or not any("PERF done" in l for l in lines): return report(2, "폰 성능 측정", False, "측정이 끝나지 않음")
+    top = lambda k: max(float(v[k]) for v in views)
+    # 30fps는 한 프레임 33.3ms다. GPU는 발열 여유를 두고 20ms까지만 쓴다.
+    report(2, "폰 30fps 유지", top("frame") <= 34.5 and top("frame95") <= 40, f"평균 {top('frame'):.1f}ms, 상위 5% {top('frame95'):.1f}ms")
+    report(2, "폰 GPU 20ms 이하", 0 < top("gpu95") <= 20, f"상위 5% {top('gpu95'):.1f}ms" if top("gpu95") else "이 폰은 GPU 시간을 알려 주지 않음")
+    report(2, "화면당 삼각형 30만, SetPass 100 이하", 0 < top("triangles") <= 300000 and 0 < top("setpass") <= 100, f"{top('triangles'):.0f}, {top('setpass'):.0f}")
+    report(2, "앱 메모리 1.5GB 이하", bool(memory) and int(memory[1]) < 1.5 * 2 ** 20, f"{int(memory[1]) // 1024}MB (개발 빌드)" if memory else "측정 못함")
+
+
 def manual(stage):
     text = DOC.read_text()
     items = [m for m in re.findall(r"^- \[ \] \*\*(M(\d+)-\d+)\*\* (.+)$", text, re.M) if int(m[1]) <= stage]
@@ -151,7 +174,9 @@ def main():
     WORK.mkdir(exist_ok=True)
     start = time.time()
     if not args.device_only: automatic(args.stage)
-    if args.device: device(args.device)
+    if args.device:
+        device(args.device)
+        if args.stage >= 2 and all(r[2] for r in results if r[1].startswith("폰")): performance(args.device)
     failed = [r for r in results if not r[2]]
     lines = [f"{'통과' if ok else '실패'}\t{s}단계\t{n}\t{d}" for s, n, ok, d in results]
     (WORK / "report.txt").write_text(f"{datetime.now():%Y-%m-%d %H:%M} 0~{args.stage}단계\n" + "\n".join(lines) + "\n")

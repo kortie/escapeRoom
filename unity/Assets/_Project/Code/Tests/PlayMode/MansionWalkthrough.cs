@@ -19,7 +19,7 @@ namespace EscapeRoom.Tests
     [Category("Stage1")]
     public class MansionWalkthrough
     {
-        const string Scene = "Assets/_Project/Maps/Mansion/Mansion_Graybox.unity";
+        const string Scene = "Assets/_Project/Maps/Mansion/Mansion.unity";
         string dir;
         GameSession session;
 

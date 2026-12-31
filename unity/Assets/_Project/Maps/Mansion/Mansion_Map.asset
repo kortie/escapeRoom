@@ -17,6 +17,11 @@ MonoBehaviour:
   summary: "\uB0B4\uC77C\uC774\uBA74 \uD314\uB9AC\uB294 \uC678\uD560\uC544\uBC84\uC9C0\uC758 \uC800\uD0DD.\n\uBAA8\uB4E0 \uC2DC\uACC4\uAC00 \uC790\uC815 1\uBD84 \uC804\uC5D0 \uBA48\uCDB0 \uC788\uB2E4."
   spookiness: 2
   endFact: story.mansion.stage_end.done
+  themeFact: puzzle.mansion.p1_clock.solved
+  musicBed: {fileID: 8300000, guid: 33ca935f10f4c18ce9f5b09eeebc9068, type: 3}
+  musicTheme: {fileID: 8300000, guid: 827b96eb3a387249699c3672fa02dffe, type: 3}
+  ambience: {fileID: 8300000, guid: f8a1edc1c28bc44ba8cfe5d869d40ab8, type: 3}
+  voices: {fileID: 11400000, guid: 2a903dfdd292e2207b328568fbfc6e9b, type: 2}
   endTitle: "1\uB2E8\uACC4 \uC644\uB8CC"
   endText: "\uACF5\uBC29 \uC5F4\uC1E0\uC640 \uB0A1\uC740 \uD06C\uB7AD\uD06C\uB97C \uCC3E\uC558\uB2E4.\n\uD560\uC544\uBC84\uC9C0\uB294 \uC65C \uC2DC\uACC4\uB97C \uBA48\uCDC4\uC744\uAE4C?\n\n\uB2E4\uC74C \uC774\uC57C\uAE30\uB294 \uC81C\uC791 \uC911\uC785\uB2C8\uB2E4."
   items:

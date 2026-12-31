@@ -46,6 +46,11 @@ namespace EscapeRoom.Content
         [TextArea] public string summary;
         [Range(0, 3)] public int spookiness;
         [Tooltip("이 사실이 생기면 맵이 끝난다.")] public string endFact;
+        [Tooltip("이 사실이 생기면 음악에 주제 선율이 들어온다.")] public string themeFact;
+        public AudioClip musicBed;
+        public AudioClip musicTheme;
+        public AudioClip ambience;
+        public VoiceBank voices;
         public string endTitle;
         [TextArea] public string endText;
         public List<ItemEntry> items = new List<ItemEntry>();

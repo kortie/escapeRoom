@@ -1,7 +1,7 @@
 {
   "name": "EscapeRoom.Tests.PlayMode",
   "rootNamespace": "EscapeRoom.Tests.PlayMode",
-  "references": ["EscapeRoom.Core", "EscapeRoom.Puzzle", "EscapeRoom.Content", "EscapeRoom.Save", "EscapeRoom.Gameplay", "EscapeRoom.UI", "EscapeRoom.App", "UnityEngine.UI", "Unity.InputSystem", "UnityEngine.TestRunner"],
+  "references": ["EscapeRoom.Core", "EscapeRoom.Puzzle", "EscapeRoom.Content", "EscapeRoom.Save", "EscapeRoom.Gameplay", "EscapeRoom.UI", "EscapeRoom.Audio", "EscapeRoom.App", "UnityEngine.UI", "Unity.InputSystem", "UnityEngine.TestRunner"],
   "includePlatforms": [],
   "noEngineReferences": false,
   "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"]

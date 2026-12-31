@@ -21,6 +21,7 @@ namespace EscapeRoom.Gameplay
         [SerializeField] Transform hourHand;
         [SerializeField] Transform minuteHand;
         [SerializeField, TextArea] string missingText;
+        [SerializeField, TextArea] string pickHandText;
         [SerializeField, TextArea] string insertedText;
         [SerializeField, TextArea] string solvedText;
 
@@ -62,7 +63,7 @@ namespace EscapeRoom.Gameplay
 
         public override void Tap(RaycastHit hit)
         {
-            if (!HasHand) Game.Say(Game.Owns(handItemId) ? "가방에서 분침을 골라 보자." : missingText);
+            if (!HasHand) Game.Say(Game.Owns(handItemId) ? pickHandText : missingText);
         }
 
         public override bool TryUseItem(string itemId)

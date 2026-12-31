@@ -26,12 +26,19 @@ namespace EscapeRoom.UI
 
         RectTransform safe, play, bag, actions, message, toast, joystickRect;
         RectTransform title, menu, notebook, ending;
-        Text messageText, toastText, notebookText, moveLabel, sensitivityLabel, newGameLabel;
+        Text messageText, toastText, notebookText, moveLabel, sensitivityLabel, voiceLabel, musicLabel, newGameLabel;
         Button backButton, continueButton;
         VirtualJoystick joystick;
         string shown;
         float messageTime, toastTime;
         bool endPending, confirmNew;
+
+        /// <summary>글을 소리 내어 읽고 걸리는 시간을 돌려준다. null이면 읽던 것을 멈춘다.</summary>
+        public Func<string, float> Speak { get; set; } = _ => 0f;
+
+        /// <summary>0에서 1 사이의 소리 크기. 바뀌면 SettingsChanged로 알린다.</summary>
+        public float VoiceVolume { get; set; } = 1f;
+        public float MusicVolume { get; set; } = 0.7f;
 
         public event Action NewGame, ContinueGame, ToTitle, SettingsChanged;
 
@@ -157,8 +164,19 @@ namespace EscapeRoom.UI
                 control.Sensitivity = control.Sensitivity >= 1.9f ? 0.5f : control.Sensitivity + 0.5f;
                 ApplySettings();
             }));
+            voiceLabel = LabelOf(Row(column, "음성", () => { VoiceVolume = NextVolume(VoiceVolume); ApplySettings(); }));
+            musicLabel = LabelOf(Row(column, "음악", () => { MusicVolume = NextVolume(MusicVolume); ApplySettings(); }));
             Row(column, "처음 화면으로", () => ToTitle?.Invoke());
+            foreach (LayoutElement e in column.GetComponentsInChildren<LayoutElement>()) e.preferredHeight = 84f;
+            column.GetComponent<VerticalLayoutGroup>().spacing = 14f;
+            Text notice = UiFactory.Label("Notice", menu, font, 24, TextAnchor.MiddleCenter, "음성은 AI로 합성한 목소리입니다 (Supertonic 3)");
+            notice.color = new Color(1f, 1f, 1f, 0.6f);
+            UiFactory.Place(notice, Bottom, new Vector2(0f, 24f), new Vector2(1200f, 40f));
         }
+
+        static readonly (float value, string label)[] Volumes = { (0f, "끔"), (0.35f, "작게"), (0.7f, "보통"), (1f, "크게") };
+        static int VolumeStep(float v) => Array.FindLastIndex(Volumes, x => v >= x.value - 0.01f);
+        static float NextVolume(float v) => Volumes[(VolumeStep(v) + 1) % Volumes.Length].value;
 
         void BuildNotebook()
         {
@@ -258,6 +276,8 @@ namespace EscapeRoom.UI
         public void RefreshSettings()
         {
             moveLabel.text = control.TapToMove ? "이동: 눌러서 이동" : "이동: 조이스틱";
+            voiceLabel.text = "음성: " + Volumes[VolumeStep(VoiceVolume)].label;
+            musicLabel.text = "음악과 빗소리: " + Volumes[VolumeStep(MusicVolume)].label;
             sensitivityLabel.text = $"시점 감도: {control.Sensitivity:0.0}";
             joystickRect.gameObject.SetActive(!control.TapToMove && !control.Focus);
         }
@@ -305,7 +325,8 @@ namespace EscapeRoom.UI
         void ShowHint()
         {
             string hint = hints.Next(out int level, out int count);
-            ShowMessage(hint == null ? "지금은 자유롭게 둘러보자." : $"힌트 {level}/{count}. {hint}");
+            if (hint == null) ShowMessage(CommonLines.NoHint);
+            else ShowMessage($"힌트 {level}/{count}. {hint}", hint);
         }
 
         void Enqueue(string text)
@@ -320,13 +341,16 @@ namespace EscapeRoom.UI
             ShowMessage(messages.Count > 0 ? messages.Dequeue() : null);
         }
 
-        void ShowMessage(string text)
+        void ShowMessage(string text) => ShowMessage(text, text);
+
+        void ShowMessage(string text, string spoken)
         {
             shown = text;
             message.gameObject.SetActive(shown != null);
+            float speech = Speak(spoken);
             if (shown == null) return;
             messageText.text = shown;
-            messageTime = 2.5f + shown.Length * 0.09f;
+            messageTime = Mathf.Max(2.5f + shown.Length * 0.09f, speech + 0.6f); // 말이 끝나기 전에 자막이 사라지지 않게
         }
 
         void Toast(string text)
